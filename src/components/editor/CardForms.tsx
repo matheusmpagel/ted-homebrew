@@ -1,0 +1,1690 @@
+import React from 'react';
+import {
+  Image as ImageIcon,
+  Shield,
+  Swords,
+  Sparkles,
+  Skull,
+  DoorOpen,
+  Crown,
+  Upload,
+  Trash2,
+} from 'lucide-react';
+import {
+  ArtConfig,
+  CardState,
+  EquipmentSlot,
+  LegendarySetType,
+  RoomKind,
+  SkillType,
+} from '../../types/cards';
+import { AccordionSection } from './AccordionSection';
+import { TokenSequenceEditor } from './TokenSequenceEditor';
+
+interface Props {
+  state: CardState;
+  onChange: React.Dispatch<React.SetStateAction<CardState>>;
+}
+
+const ACTION_ICON_CHOICES = [
+  { id: 'action_melee', label: 'Ataque Corpo a Corpo' },
+  { id: 'action_missile', label: 'Ataque à Distância' },
+  { id: 'action_cast_spell', label: 'Conjurar Magia' },
+  { id: 'free_action', label: 'Ação Livre (Estrela)' },
+  { id: 'action_search', label: 'Procurar na Sala' },
+  { id: 'action_disarm', label: 'Desarmar Armadilha' },
+  { id: 'action_rest', label: 'Descansar' },
+  { id: 'action_any', label: 'Qualquer Ação' },
+  { id: 'action_one_time', label: 'Ação Extra (1x)' },
+];
+
+const SKILL_CHOICES: { value: SkillType; label: string }[] = [
+  { value: 'strength', label: 'Força (Vermelho)' },
+  { value: 'agility', label: 'Agilidade (Verde)' },
+  { value: 'intellect', label: 'Intelecto (Roxo)' },
+  { value: 'any', label: 'Qualquer Perícia (?)' },
+];
+
+const inputCls =
+  'w-full px-3 py-2 rounded-lg bg-[#0d1118] border border-slate-700/80 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500 transition-colors';
+const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
+
+export const CardForms: React.FC<Props> = ({ state, onChange }) => {
+  const updateArt = (patch: Partial<ArtConfig>) =>
+    onChange((s) => ({ ...s, art: { ...s.art, ...patch } }));
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateArt({ dataUrl: reader.result, scale: 100, offsetX: 0, offsetY: 0 });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* SHARED ARTWORK UPLOAD ACCORDION (Always available for every card type!) */}
+      <AccordionSection
+        title="Imagem de Fundo (Arte da Carta)"
+        subtitle="Fica atrás de todos os ícones, trilhas e textos"
+        icon={<ImageIcon className="w-4 h-4" />}
+        defaultOpen
+      >
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <label className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 text-xs font-semibold cursor-pointer transition-colors">
+              <Upload className="w-4 h-4" />
+              {state.art.dataUrl ? 'Trocar Imagem' : 'Enviar Imagem (PNG, JPG, WebP)'}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </label>
+            {state.art.dataUrl && (
+              <button
+                type="button"
+                onClick={() => updateArt({ dataUrl: null })}
+                className="p-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer"
+                title="Remover imagem"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label className={labelCls}>Zoom ({state.art.scale}%)</label>
+              <input
+                type="range"
+                min={50}
+                max={240}
+                value={state.art.scale}
+                onChange={(e) => updateArt({ scale: Number(e.target.value) })}
+                className="w-full accent-amber-500"
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Posição X ({state.art.offsetX}%)</label>
+              <input
+                type="range"
+                min={-50}
+                max={50}
+                value={state.art.offsetX}
+                onChange={(e) => updateArt({ offsetX: Number(e.target.value) })}
+                className="w-full accent-amber-500"
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Posição Y ({state.art.offsetY}%)</label>
+              <input
+                type="range"
+                min={-50}
+                max={50}
+                value={state.art.offsetY}
+                onChange={(e) => updateArt({ offsetY: Number(e.target.value) })}
+                className="w-full accent-amber-500"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <label className="text-xs text-slate-400">Cor de fundo (caso imagem tenha transparência)</label>
+            <input
+              type="color"
+              value={state.art.bgColor}
+              onChange={(e) => updateArt({ bgColor: e.target.value })}
+              className="w-9 h-7 rounded bg-transparent border border-slate-700 cursor-pointer"
+            />
+          </div>
+        </div>
+      </AccordionSection>
+
+      {/* ==================== HERO MAT FORM ==================== */}
+      {state.type === 'hero' && (
+        <>
+          <AccordionSection
+            title="Identidade & Atributos do Herói"
+            icon={<Shield className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Nome do Herói</label>
+                <input
+                  className={inputCls}
+                  value={state.hero.name}
+                  onChange={(e) =>
+                    onChange((s) => ({ ...s, hero: { ...s.hero, name: e.target.value } }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Raça / Classe</label>
+                <input
+                  className={inputCls}
+                  value={state.hero.subtitle}
+                  onChange={(e) =>
+                    onChange((s) => ({ ...s, hero: { ...s.hero, subtitle: e.target.value } }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2.5">
+              {(
+                [
+                  ['health', 'Vida Máx', 4, 10],
+                  ['focus', 'Foco Máx', 3, 10],
+                  ['speed', 'Velocidade', 1, 8],
+                  ['defense', 'Defesa', 1, 8],
+                ] as const
+              ).map(([field, lbl, min, max]) => (
+                <div key={field}>
+                  <label className={labelCls}>{lbl}</label>
+                  <input
+                    type="number"
+                    min={min}
+                    max={max}
+                    className={inputCls}
+                    value={state.hero[field]}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        hero: {
+                          ...s.hero,
+                          [field]: Math.max(min, Math.min(max, Number(e.target.value) || min)),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              {(
+                [
+                  ['strength', 'Dados Força'],
+                  ['agility', 'Dados Agilidade'],
+                  ['intellect', 'Dados Intelecto'],
+                ] as const
+              ).map(([field, lbl]) => (
+                <div key={field}>
+                  <label className={labelCls}>{lbl} (1–3)</label>
+                  <select
+                    className={inputCls}
+                    value={state.hero[field]}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        hero: { ...s.hero, [field]: Number(e.target.value) },
+                      }))
+                    }
+                  >
+                    <option value={1}>1 Dado</option>
+                    <option value={2}>2 Dados</option>
+                    <option value={3}>3 Dados</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Habilidade Única & Descanso"
+            icon={<Sparkles className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Nome da Habilidade</label>
+              <input
+                className={inputCls}
+                value={state.hero.abilityName}
+                onChange={(e) =>
+                  onChange((s) => ({
+                    ...s,
+                    hero: { ...s.hero, abilityName: e.target.value },
+                  }))
+                }
+              />
+            </div>
+            <TokenSequenceEditor
+              label="Ícones de Gatilho (antes dos dois pontos ':')"
+              tokens={state.hero.abilityTrigger}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, hero: { ...s.hero, abilityTrigger: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Custo (Chevron verde-oliva — deixe vazio se não houver)"
+              tokens={state.hero.abilityCost}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, hero: { ...s.hero, abilityCost: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Efeito da Habilidade"
+              tokens={state.hero.abilityEffect}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, hero: { ...s.hero, abilityEffect: next } }))
+              }
+            />
+            <div className="grid grid-cols-3 gap-2.5 pt-1 border-t border-slate-800">
+              <div>
+                <label className={labelCls}>Descanso (+Vida)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={9}
+                  className={inputCls}
+                  value={state.hero.restHealth}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      hero: { ...s.hero, restHealth: Number(e.target.value) || 0 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Descanso (+Foco)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={9}
+                  className={inputCls}
+                  value={state.hero.restFocus}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      hero: { ...s.hero, restFocus: Number(e.target.value) || 0 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Ajuste Dado (-Foco)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={5}
+                  className={inputCls}
+                  value={state.hero.adjustFocusCost}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      hero: { ...s.hero, adjustFocusCost: Number(e.target.value) || 1 },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Slots Iniciais de Mão (Barra Inferior)"
+            icon={<Swords className="w-4 h-4" />}
+          >
+            <div className="space-y-3 pb-3 border-b border-slate-800">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className={labelCls}>Mão 1 — Nome</label>
+                  <input
+                    className={inputCls}
+                    value={state.hero.slot1Name}
+                    onChange={(e) =>
+                      onChange((s) => ({ ...s, hero: { ...s.hero, slot1Name: e.target.value } }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Mão 1 — Escudo de Ação</label>
+                  <select
+                    className={inputCls}
+                    value={state.hero.slot1ActionIcon}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        hero: { ...s.hero, slot1ActionIcon: e.target.value },
+                      }))
+                    }
+                  >
+                    {ACTION_ICON_CHOICES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <TokenSequenceEditor
+                label="Mão 1 — Ícones"
+                tokens={state.hero.slot1Tokens}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, hero: { ...s.hero, slot1Tokens: next } }))
+                }
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className={labelCls}>Mão 2 — Nome</label>
+                  <input
+                    className={inputCls}
+                    value={state.hero.slot2Name}
+                    onChange={(e) =>
+                      onChange((s) => ({ ...s, hero: { ...s.hero, slot2Name: e.target.value } }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Mão 2 — Escudo de Ação</label>
+                  <select
+                    className={inputCls}
+                    value={state.hero.slot2ActionIcon}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        hero: { ...s.hero, slot2ActionIcon: e.target.value },
+                      }))
+                    }
+                  >
+                    {ACTION_ICON_CHOICES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <TokenSequenceEditor
+                label="Mão 2 — Custo (Opcional)"
+                tokens={state.hero.slot2Cost}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, hero: { ...s.hero, slot2Cost: next } }))
+                }
+              />
+              <TokenSequenceEditor
+                label="Mão 2 — Efeito"
+                tokens={state.hero.slot2Tokens}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, hero: { ...s.hero, slot2Tokens: next } }))
+                }
+              />
+            </div>
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== BOSS MAT FORM ==================== */}
+      {state.type === 'boss' && (
+        <>
+          <AccordionSection
+            title="Dados do Chefe & Trilha de Vida"
+            icon={<Crown className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Nome do Chefe</label>
+              <input
+                className={inputCls}
+                value={state.boss.name}
+                onChange={(e) =>
+                  onChange((s) => ({ ...s, boss: { ...s.boss, name: e.target.value } }))
+                }
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className={labelCls}>Vida Máx (5–10)</label>
+                <input
+                  type="number"
+                  min={5}
+                  max={10}
+                  className={inputCls}
+                  value={state.boss.health}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      boss: {
+                        ...s.boss,
+                        health: Math.max(5, Math.min(10, Number(e.target.value) || 8)),
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Velocidade</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={8}
+                  className={inputCls}
+                  value={state.boss.speed}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      boss: { ...s.boss, speed: Number(e.target.value) || 1 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Defesa</label>
+                <input
+                  type="number"
+                  min={2}
+                  max={12}
+                  className={inputCls}
+                  value={state.boss.defense}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      boss: { ...s.boss, defense: Number(e.target.value) || 6 },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            {/* Altar Space Selector */}
+            <div>
+              <label className={labelCls}>Espaços com Selo de Altar (clique para marcar)</label>
+              <div className="flex flex-wrap gap-1.5">
+                {Array.from({ length: Math.max(1, state.boss.health - 1) }, (_, i) => i + 1).map(
+                  (n) => {
+                    const active = state.boss.altarSpaces.includes(n);
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() =>
+                          onChange((s) => ({
+                            ...s,
+                            boss: {
+                              ...s.boss,
+                              altarSpaces: active
+                                ? s.boss.altarSpaces.filter((x) => x !== n)
+                                : [...s.boss.altarSpaces, n],
+                            },
+                          }))
+                        }
+                        className={`w-8 h-8 rounded-lg font-bold text-xs border cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-amber-500 text-slate-950 border-amber-300'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Contra-Ataques (Corpo a Corpo / Distância / Magia)"
+            icon={<Swords className="w-4 h-4" />}
+          >
+            <TokenSequenceEditor
+              label="Contra-Ataque Corpo a Corpo (Espada)"
+              tokens={state.boss.meleeCounter}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, boss: { ...s.boss, meleeCounter: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Contra-Ataque à Distância (Arco)"
+              tokens={state.boss.missileCounter}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, boss: { ...s.boss, missileCounter: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Contra-Ataque de Magia (Mão)"
+              tokens={state.boss.spellCounter}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, boss: { ...s.boss, spellCounter: next } }))
+              }
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Ação de Inimigo & Efeito de Tocha"
+            icon={<Skull className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div className="space-y-2.5 pb-3 border-b border-slate-800">
+              <div>
+                <label className={labelCls}>Nome da Ação de Inimigo</label>
+                <input
+                  className={inputCls}
+                  value={state.boss.enemyActionName}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      boss: { ...s.boss, enemyActionName: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <TokenSequenceEditor
+                label="Ação de Inimigo — Gatilho / Esquerda"
+                tokens={state.boss.enemyActionLeft}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, boss: { ...s.boss, enemyActionLeft: next } }))
+                }
+              />
+              <TokenSequenceEditor
+                label="Ação de Inimigo — Efeito / Direita"
+                tokens={state.boss.enemyActionRight}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, boss: { ...s.boss, enemyActionRight: next } }))
+                }
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className={labelCls}>Nome do Efeito da Face Tocha</label>
+                <input
+                  className={inputCls}
+                  value={state.boss.torchEffectName}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      boss: { ...s.boss, torchEffectName: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+              <TokenSequenceEditor
+                label="Efeito Tocha — Condição / Esquerda"
+                tokens={state.boss.torchEffectLeft}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, boss: { ...s.boss, torchEffectLeft: next } }))
+                }
+              />
+              <TokenSequenceEditor
+                label="Efeito Tocha — Dano / Direita"
+                tokens={state.boss.torchEffectRight}
+                onChange={(next) =>
+                  onChange((s) => ({ ...s, boss: { ...s.boss, torchEffectRight: next } }))
+                }
+              />
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="6 Espaços de Herói do Covil"
+            subtitle="Configure efeitos e qual espaço é a Entrada do Covil"
+            icon={<DoorOpen className="w-4 h-4" />}
+          >
+            <div className="space-y-3">
+              {state.boss.heroSpaces.map((sp, idx) => (
+                <div
+                  key={sp.id}
+                  className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-amber-300">{sp.label}</span>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={sp.tone}
+                        onChange={(e) =>
+                          onChange((s) => {
+                            const next = [...s.boss.heroSpaces];
+                            next[idx] = {
+                              ...next[idx],
+                              tone: e.target.value as 'neutral' | 'danger' | 'buff',
+                            };
+                            return { ...s, boss: { ...s.boss, heroSpaces: next } };
+                          })
+                        }
+                        className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200"
+                      >
+                        <option value="neutral">Caixa Cinza</option>
+                        <option value="danger">Caixa Vermelha</option>
+                      </select>
+                      {idx >= 1 && idx <= 4 && (
+                        <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="bossEntrance"
+                            checked={sp.isEntrance}
+                            onChange={() =>
+                              onChange((s) => ({
+                                ...s,
+                                boss: {
+                                  ...s.boss,
+                                  heroSpaces: s.boss.heroSpaces.map((x, i) => ({
+                                    ...x,
+                                    isEntrance: i === idx,
+                                  })),
+                                },
+                              }))
+                            }
+                          />
+                          Entrada
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                  <TokenSequenceEditor
+                    label="Efeito do Espaço"
+                    tokens={sp.tokens}
+                    onChange={(toks) =>
+                      onChange((s) => {
+                        const next = [...s.boss.heroSpaces];
+                        next[idx] = { ...next[idx], tokens: toks };
+                        return { ...s, boss: { ...s.boss, heroSpaces: next } };
+                      })
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== MINION FORM ==================== */}
+      {state.type === 'minion' && (
+        <>
+          <AccordionSection
+            title="Atributos do Minion"
+            icon={<Skull className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Nome do Minion</label>
+              <input
+                className={inputCls}
+                value={state.minion.name}
+                onChange={(e) =>
+                  onChange((s) => ({ ...s, minion: { ...s.minion, name: e.target.value } }))
+                }
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className={labelCls}>Vida Máx (4–9)</label>
+                <input
+                  type="number"
+                  min={4}
+                  max={9}
+                  className={inputCls}
+                  value={state.minion.health}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      minion: {
+                        ...s.minion,
+                        health: Math.max(4, Math.min(9, Number(e.target.value) || 6)),
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Velocidade</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={8}
+                  className={inputCls}
+                  value={state.minion.speed}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      minion: { ...s.minion, speed: Number(e.target.value) || 1 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Defesa</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  className={inputCls}
+                  value={state.minion.defense}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      minion: { ...s.minion, defense: Number(e.target.value) || 4 },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Contra-Ataques & Ação de Inimigo"
+            icon={<Swords className="w-4 h-4" />}
+            defaultOpen
+          >
+            <TokenSequenceEditor
+              label="Contra-Ataque Corpo a Corpo (Espada)"
+              tokens={state.minion.meleeCounter}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, minion: { ...s.minion, meleeCounter: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Contra-Ataque Distância / Magia (Arco + Mão)"
+              tokens={state.minion.rangedCounter}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, minion: { ...s.minion, rangedCounter: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Ação de Inimigo — Movimento / Alvo (Barra Branca)"
+              tokens={state.minion.enemyActionTrigger}
+              onChange={(next) =>
+                onChange((s) => ({
+                  ...s,
+                  minion: { ...s.minion, enemyActionTrigger: next },
+                }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Ação de Inimigo — Dano / Efeito (Barra Vermelha)"
+              tokens={state.minion.enemyActionEffect}
+              onChange={(next) =>
+                onChange((s) => ({
+                  ...s,
+                  minion: { ...s.minion, enemyActionEffect: next },
+                }))
+              }
+            />
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== GOBLIN FORM ==================== */}
+      {state.type === 'goblin' && (
+        <>
+          <AccordionSection
+            title="Atributos do Goblin"
+            icon={<Skull className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Nome do Goblin</label>
+              <input
+                className={inputCls}
+                value={state.goblin.name}
+                onChange={(e) =>
+                  onChange((s) => ({ ...s, goblin: { ...s.goblin, name: e.target.value } }))
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Velocidade</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={8}
+                  className={inputCls}
+                  value={state.goblin.speed}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      goblin: { ...s.goblin, speed: Number(e.target.value) || 1 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Defesa (1 hit kill)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  className={inputCls}
+                  value={state.goblin.defense}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      goblin: { ...s.goblin, defense: Number(e.target.value) || 4 },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Contra-Ataque, Recompensa & Ação"
+            icon={<Swords className="w-4 h-4" />}
+            defaultOpen
+          >
+            <TokenSequenceEditor
+              label="Contra-Ataque (padrão: +1 × Goblin)"
+              tokens={state.goblin.counterTokens}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, goblin: { ...s.goblin, counterTokens: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Recompensa ao Abater"
+              tokens={state.goblin.killReward}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, goblin: { ...s.goblin, killReward: next } }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Ação de Inimigo — Movimento / Alvo (Barra Branca)"
+              tokens={state.goblin.enemyActionTrigger}
+              onChange={(next) =>
+                onChange((s) => ({
+                  ...s,
+                  goblin: { ...s.goblin, enemyActionTrigger: next },
+                }))
+              }
+            />
+            <TokenSequenceEditor
+              label="Ação de Inimigo — Dano / Efeito (Barra Vermelha)"
+              tokens={state.goblin.enemyActionEffect}
+              onChange={(next) =>
+                onChange((s) => ({
+                  ...s,
+                  goblin: { ...s.goblin, enemyActionEffect: next },
+                }))
+              }
+            />
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== LOOT / LEGENDARY FORM ==================== */}
+      {state.type === 'loot' && (
+        <>
+          <AccordionSection
+            title="Informações do Saque"
+            icon={<Shield className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Nome do Item</label>
+                <input
+                  className={inputCls}
+                  value={state.loot.name}
+                  onChange={(e) =>
+                    onChange((s) => ({ ...s, loot: { ...s.loot, name: e.target.value } }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Slot de Equipamento</label>
+                <select
+                  className={inputCls}
+                  value={state.loot.slot}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      loot: { ...s.loot, slot: e.target.value as EquipmentSlot },
+                    }))
+                  }
+                >
+                  <option value="hand">Mão (Hand)</option>
+                  <option value="garb">Traje (Garb)</option>
+                  <option value="trinket">Amuleto (Trinket)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label className={labelCls}>Tipo de Efeito Principal</label>
+                <select
+                  className={inputCls}
+                  value={state.loot.primaryMode}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      loot: {
+                        ...s.loot,
+                        primaryMode: e.target.value as 'action' | 'passive',
+                      },
+                    }))
+                  }
+                >
+                  <option value="action">Com Escudo de Ação</option>
+                  <option value="passive">Passivo (Caixa Simples)</option>
+                </select>
+              </div>
+              {state.loot.primaryMode === 'action' && (
+                <div>
+                  <label className={labelCls}>Escudo de Ação</label>
+                  <select
+                    className={inputCls}
+                    value={state.loot.primaryActionIcon}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        loot: { ...s.loot, primaryActionIcon: e.target.value },
+                      }))
+                    }
+                  >
+                    {ACTION_ICON_CHOICES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <TokenSequenceEditor
+              label="Ícones do Efeito Principal"
+              tokens={state.loot.primaryTokens}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, loot: { ...s.loot, primaryTokens: next } }))
+              }
+            />
+
+            <div className="pt-2 border-t border-slate-800 space-y-2.5">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.loot.hasSecondary}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      loot: { ...s.loot, hasSecondary: e.target.checked },
+                    }))
+                  }
+                  className="accent-amber-500"
+                />
+                Adicionar Segunda Caixa de Efeito
+              </label>
+
+              {state.loot.hasSecondary && (
+                <>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className={labelCls}>Formato</label>
+                      <select
+                        className={inputCls}
+                        value={state.loot.secondaryMode}
+                        onChange={(e) =>
+                          onChange((s) => ({
+                            ...s,
+                            loot: {
+                              ...s.loot,
+                              secondaryMode: e.target.value as 'passive' | 'trigger',
+                            },
+                          }))
+                        }
+                      >
+                        <option value="passive">Passivo (Caixa Simples)</option>
+                        <option value="trigger">Gatilho ([Ícone] : [Efeito])</option>
+                      </select>
+                    </div>
+                    {state.loot.secondaryMode === 'trigger' && (
+                      <div>
+                        <label className={labelCls}>Ícone Gatilho</label>
+                        <select
+                          className={inputCls}
+                          value={state.loot.secondaryTriggerIcon}
+                          onChange={(e) =>
+                            onChange((s) => ({
+                              ...s,
+                              loot: { ...s.loot, secondaryTriggerIcon: e.target.value },
+                            }))
+                          }
+                        >
+                          {ACTION_ICON_CHOICES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                  <TokenSequenceEditor
+                    label="Ícones do Efeito Secundário"
+                    tokens={state.loot.secondaryTokens}
+                    onChange={(next) =>
+                      onChange((s) => ({
+                        ...s,
+                        loot: { ...s.loot, secondaryTokens: next },
+                      }))
+                    }
+                  />
+                </>
+              )}
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Conjunto Lendário (Barra Inferior)"
+            subtitle="Urso, Leão, Pantera ou Fênix com bônus 2/3/4 peças"
+            icon={<Crown className="w-4 h-4" />}
+          >
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-amber-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={state.loot.isLegendary}
+                onChange={(e) =>
+                  onChange((s) => ({
+                    ...s,
+                    loot: { ...s.loot, isLegendary: e.target.checked },
+                  }))
+                }
+                className="accent-amber-500"
+              />
+              Ativar Barra de Conjunto Lendário
+            </label>
+
+            {state.loot.isLegendary && (
+              <div className="space-y-3 pt-1">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className={labelCls}>Animal do Conjunto</label>
+                    <select
+                      className={inputCls}
+                      value={state.loot.setAnimal}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          loot: {
+                            ...s.loot,
+                            setAnimal: e.target.value as LegendarySetType,
+                          },
+                        }))
+                      }
+                    >
+                      <option value="bear">Urso (Bear)</option>
+                      <option value="lion">Leão (Lion)</option>
+                      <option value="panther">Pantera (Panther)</option>
+                      <option value="phoenix">Fênix (Phoenix)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Ícone Gatilho do Set</label>
+                    <select
+                      className={inputCls}
+                      value={state.loot.setTriggerIcon}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          loot: { ...s.loot, setTriggerIcon: e.target.value },
+                        }))
+                      }
+                    >
+                      {ACTION_ICON_CHOICES.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <TokenSequenceEditor
+                  label="Bônus (2 Peças ••)"
+                  tokens={state.loot.setBonus2}
+                  onChange={(next) =>
+                    onChange((s) => ({ ...s, loot: { ...s.loot, setBonus2: next } }))
+                  }
+                />
+                <TokenSequenceEditor
+                  label="Bônus (3 Peças •••)"
+                  tokens={state.loot.setBonus3}
+                  onChange={(next) =>
+                    onChange((s) => ({ ...s, loot: { ...s.loot, setBonus3: next } }))
+                  }
+                />
+                <TokenSequenceEditor
+                  label="Bônus (4 Peças ••••)"
+                  tokens={state.loot.setBonus4}
+                  onChange={(next) =>
+                    onChange((s) => ({ ...s, loot: { ...s.loot, setBonus4: next } }))
+                  }
+                />
+              </div>
+            )}
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== SPELL FORM ==================== */}
+      {state.type === 'spell' && (
+        <>
+          <AccordionSection
+            title="Conjuração & Teste de Perícia"
+            icon={<Sparkles className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Nome da Magia</label>
+              <input
+                className={inputCls}
+                value={state.spell.name}
+                onChange={(e) =>
+                  onChange((s) => ({ ...s, spell: { ...s.spell, name: e.target.value } }))
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className={labelCls}>Perícia</label>
+                <select
+                  className={inputCls}
+                  value={state.spell.skill}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      spell: { ...s.spell, skill: e.target.value as SkillType },
+                    }))
+                  }
+                >
+                  {SKILL_CHOICES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>Alvo do Dado</label>
+                <input
+                  type="number"
+                  min={2}
+                  max={12}
+                  className={inputCls}
+                  value={state.spell.targetNumber}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      spell: { ...s.spell, targetNumber: Number(e.target.value) || 5 },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Custo de Foco</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={9}
+                  className={inputCls}
+                  value={state.spell.focusCost}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      spell: { ...s.spell, focusCost: Number(e.target.value) || 0 },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            <TokenSequenceEditor
+              label="Alcance / Trajeto (ex: 2 + Qualquer Caminho)"
+              tokens={state.spell.rangeTokens}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, spell: { ...s.spell, rangeTokens: next } }))
+              }
+            />
+          </AccordionSection>
+
+          <AccordionSection
+            title="Sucesso (✓) e Falha (✗)"
+            icon={<Swords className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div>
+              <label className={labelCls}>Cor da Caixa de Sucesso</label>
+              <select
+                className={inputCls}
+                value={state.spell.successTone}
+                onChange={(e) =>
+                  onChange((s) => ({
+                    ...s,
+                    spell: {
+                      ...s.spell,
+                      successTone: e.target.value as 'damage' | 'utility',
+                    },
+                  }))
+                }
+              >
+                <option value="damage">Vermelho (Dano / Ofensiva)</option>
+                <option value="utility">Cinza Claro (Buff / Utilidade)</option>
+              </select>
+            </div>
+            <TokenSequenceEditor
+              label="Efeito de Sucesso (✓)"
+              tokens={state.spell.successEffect}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, spell: { ...s.spell, successEffect: next } }))
+              }
+            />
+
+            <div className="pt-2 border-t border-slate-800 space-y-2.5">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.spell.hasFailure}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      spell: { ...s.spell, hasFailure: e.target.checked },
+                    }))
+                  }
+                  className="accent-amber-500"
+                />
+                Possui Penalidade em caso de Falha (✗)
+              </label>
+
+              {state.spell.hasFailure && (
+                <>
+                  <div>
+                    <label className={labelCls}>Cor da Caixa de Falha</label>
+                    <select
+                      className={inputCls}
+                      value={state.spell.failureTone}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          spell: {
+                            ...s.spell,
+                            failureTone: e.target.value as 'neutral' | 'damage',
+                          },
+                        }))
+                      }
+                    >
+                      <option value="neutral">Cinza (Tocha / Goblin)</option>
+                      <option value="damage">Vermelho (Dano)</option>
+                    </select>
+                  </div>
+                  <TokenSequenceEditor
+                    label="Efeito de Falha (✗)"
+                    tokens={state.spell.failureEffect}
+                    onChange={(next) =>
+                      onChange((s) => ({
+                        ...s,
+                        spell: { ...s.spell, failureEffect: next },
+                      }))
+                    }
+                  />
+                </>
+              )}
+            </div>
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== DUNGEON ROOM FORM ==================== */}
+      {state.type === 'room' && (
+        <>
+          <AccordionSection
+            title="Estrutura da Sala & Corredores"
+            icon={<DoorOpen className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Tipo de Sala</label>
+                <select
+                  className={inputCls}
+                  value={state.room.roomKind}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      room: { ...s.room, roomKind: e.target.value as RoomKind },
+                    }))
+                  }
+                >
+                  <option value="trap">Armadilha + Desarme (ex: Buzzsaw)</option>
+                  <option value="action">Ação / Busca (ex: Armory)</option>
+                  <option value="encounter">Encontro Goblin / Minion</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>Nome da Sala (Opcional)</label>
+                <input
+                  className={inputCls}
+                  value={state.room.name}
+                  onChange={(e) =>
+                    onChange((s) => ({ ...s, room: { ...s.room, name: e.target.value } }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.room.showName}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      room: { ...s.room, showName: e.target.checked },
+                    }))
+                  }
+                  className="accent-amber-500"
+                />
+                Exibir Nome na Carta
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={state.room.hasAltar}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      room: { ...s.room, hasAltar: e.target.checked },
+                    }))
+                  }
+                  className="accent-amber-500"
+                />
+                Selo de Altar (Ato 2)
+              </label>
+            </div>
+
+            {/* 4-way corridor exits toggle */}
+            <div>
+              <label className={labelCls}>Saídas / Corredores Abertos</label>
+              <div className="grid grid-cols-4 gap-2">
+                {(
+                  [
+                    ['top', 'Cima'],
+                    ['right', 'Direita'],
+                    ['bottom', 'Baixo'],
+                    ['left', 'Esquerda'],
+                  ] as const
+                ).map(([side, lbl]) => {
+                  const open = state.room.exits[side];
+                  return (
+                    <button
+                      key={side}
+                      type="button"
+                      onClick={() =>
+                        onChange((s) => ({
+                          ...s,
+                          room: {
+                            ...s.room,
+                            exits: { ...s.room.exits, [side]: !open },
+                          },
+                        }))
+                      }
+                      className={`py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                        open
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                          : 'bg-slate-900 text-slate-400 border-slate-700'
+                      }`}
+                    >
+                      {lbl}: {open ? 'Aberto' : 'Parede'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Testes e Efeitos da Sala"
+            icon={<Sparkles className="w-4 h-4" />}
+            defaultOpen
+          >
+            {state.room.roomKind === 'trap' && (
+              <div className="space-y-3">
+                <div className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2.5">
+                  <div className="text-xs font-semibold text-rose-300">
+                    Lado Esquerdo — Armadilha (!)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className={labelCls}>Perícia</label>
+                      <select
+                        className={inputCls}
+                        value={state.room.trapSkill}
+                        onChange={(e) =>
+                          onChange((s) => ({
+                            ...s,
+                            room: { ...s.room, trapSkill: e.target.value as SkillType },
+                          }))
+                        }
+                      >
+                        {SKILL_CHOICES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Alvo do Dado</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={12}
+                        className={inputCls}
+                        value={state.room.trapTarget}
+                        onChange={(e) =>
+                          onChange((s) => ({
+                            ...s,
+                            room: { ...s.room, trapTarget: Number(e.target.value) || 6 },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <TokenSequenceEditor
+                    label="Dano / Falha da Armadilha (✗)"
+                    tokens={state.room.trapFailure}
+                    onChange={(next) =>
+                      onChange((s) => ({ ...s, room: { ...s.room, trapFailure: next } }))
+                    }
+                  />
+                </div>
+
+                <div className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2.5">
+                  <div className="text-xs font-semibold text-sky-300">
+                    Lado Direito — Desarmar Armadilha
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className={labelCls}>Perícia</label>
+                      <select
+                        className={inputCls}
+                        value={state.room.disarmSkill}
+                        onChange={(e) =>
+                          onChange((s) => ({
+                            ...s,
+                            room: { ...s.room, disarmSkill: e.target.value as SkillType },
+                          }))
+                        }
+                      >
+                        {SKILL_CHOICES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Alvo do Dado</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={12}
+                        className={inputCls}
+                        value={state.room.disarmTarget}
+                        onChange={(e) =>
+                          onChange((s) => ({
+                            ...s,
+                            room: { ...s.room, disarmTarget: Number(e.target.value) || 5 },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <TokenSequenceEditor
+                    label="Recompensa ao Desarmar (✓)"
+                    tokens={state.room.disarmReward}
+                    onChange={(next) =>
+                      onChange((s) => ({ ...s, room: { ...s.room, disarmReward: next } }))
+                    }
+                  />
+                </div>
+              </div>
+            )}
+
+            {state.room.roomKind === 'action' && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className={labelCls}>Ação</label>
+                    <select
+                      className={inputCls}
+                      value={state.room.actionIcon}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          room: { ...s.room, actionIcon: e.target.value },
+                        }))
+                      }
+                    >
+                      <option value="free_action">Ação Livre</option>
+                      <option value="action_search">Procurar</option>
+                      <option value="action_disarm">Desarmar</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Perícia</label>
+                    <select
+                      className={inputCls}
+                      value={state.room.actionSkill}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          room: { ...s.room, actionSkill: e.target.value as SkillType },
+                        }))
+                      }
+                    >
+                      {SKILL_CHOICES.map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Alvo</label>
+                    <input
+                      type="number"
+                      min={2}
+                      max={12}
+                      className={inputCls}
+                      value={state.room.actionTarget}
+                      onChange={(e) =>
+                        onChange((s) => ({
+                          ...s,
+                          room: { ...s.room, actionTarget: Number(e.target.value) || 7 },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <TokenSequenceEditor
+                  label="Recompensa de Sucesso (✓)"
+                  tokens={state.room.actionSuccess}
+                  onChange={(next) =>
+                    onChange((s) => ({ ...s, room: { ...s.room, actionSuccess: next } }))
+                  }
+                />
+
+                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={state.room.actionHasFailure}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        room: { ...s.room, actionHasFailure: e.target.checked },
+                      }))
+                    }
+                    className="accent-amber-500"
+                  />
+                  Possui Penalidade em Falha (✗)
+                </label>
+
+                {state.room.actionHasFailure && (
+                  <TokenSequenceEditor
+                    label="Penalidade de Falha (✗)"
+                    tokens={state.room.actionFailure}
+                    onChange={(next) =>
+                      onChange((s) => ({
+                        ...s,
+                        room: { ...s.room, actionFailure: next },
+                      }))
+                    }
+                  />
+                )}
+              </div>
+            )}
+
+            {state.room.roomKind === 'encounter' && (
+              <div className="space-y-3">
+                <div>
+                  <label className={labelCls}>Tipo de Encontro</label>
+                  <select
+                    className={inputCls}
+                    value={state.room.encounterEnemy}
+                    onChange={(e) =>
+                      onChange((s) => ({
+                        ...s,
+                        room: {
+                          ...s.room,
+                          encounterEnemy: e.target.value as 'goblin' | 'minion',
+                        },
+                      }))
+                    }
+                  >
+                    <option value="goblin">Encontro de Goblin (+1 Goblin)</option>
+                    <option value="minion">Encontro de Minion (+1 Minion)</option>
+                  </select>
+                </div>
+                <TokenSequenceEditor
+                  label="Efeito ao Revelar Sala"
+                  tokens={state.room.encounterReveal}
+                  onChange={(next) =>
+                    onChange((s) => ({
+                      ...s,
+                      room: { ...s.room, encounterReveal: next },
+                    }))
+                  }
+                />
+              </div>
+            )}
+          </AccordionSection>
+        </>
+      )}
+    </div>
+  );
+};

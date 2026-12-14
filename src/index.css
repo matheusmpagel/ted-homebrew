@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Authentic Tiny Epic Dungeons Typography */
+.ted-title {
+  font-family: 'Oswald', 'Cinzel', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.95),
+    0 -1px 0 rgba(0, 0, 0, 0.8),
+    1px 0 0 rgba(0, 0, 0, 0.85),
+    -1px 0 0 rgba(0, 0, 0, 0.85),
+    0 3px 6px rgba(0, 0, 0, 0.75);
+}
+
+.ted-num {
+  font-family: 'Russo One', 'Oswald', sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.ted-num-white {
+  font-family: 'Russo One', 'Oswald', sans-serif;
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.95),
+    1px 0 0 rgba(0, 0, 0, 0.9),
+    -1px 0 0 rgba(0, 0, 0, 0.9),
+    0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 3px 5px rgba(0, 0, 0, 0.7);
+}
+
+/* Authentic Textured Card Surfaces */
+.ted-parchment {
+  background-color: #a99780;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(235, 222, 200, 0.35), transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(92, 70, 45, 0.32), transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(60, 45, 30, 0.03) 0px,
+      rgba(60, 45, 30, 0.03) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    radial-gradient(circle at center, transparent 52%, rgba(44, 30, 16, 0.42) 100%);
+}
+
+.ted-spell-bg {
+  background-color: #7c95a6;
+  background-image:
+    radial-gradient(ellipse at 25% 22%, rgba(210, 232, 245, 0.32), transparent 55%),
+    radial-gradient(ellipse at 78% 78%, rgba(35, 58, 76, 0.38), transparent 60%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(20, 40, 56, 0.04) 0px,
+      rgba(20, 40, 56, 0.04) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    radial-gradient(circle at center, transparent 50%, rgba(22, 36, 48, 0.48) 100%);
+}
+
+.ted-stone-tab {
+  background: linear-gradient(180deg, #d8c29e 0%, #c1a377 52%, #a68658 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 246, 224, 0.55),
+    inset 0 -3px 5px rgba(58, 38, 18, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+.ted-stone-tab-dark {
+  background: linear-gradient(180deg, #c9b592 0%, #9b8662 60%, #736043 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 246, 224, 0.4),
+    inset 0 -3px 5px rgba(32, 24, 14, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.ted-bevel-frame {
+  border: 3px solid #6b6b6b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.65),
+    0 0 0 1.5px #1f1f1f;
+}
+
+.ted-wood-frame {
+  border: 3px solid #6c4324;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 178, 120, 0.4),
+    inset 0 -1px 0 rgba(36, 18, 6, 0.8),
+    0 2px 5px rgba(0, 0, 0, 0.75),
+    0 0 0 1.5px #221206;
+}
+
+.ted-grey-box {
+  background: linear-gradient(180deg, #e5e5e3 0%, #cfcfcb 100%);
+}
+
+.ted-dark-box {
+  background: linear-gradient(180deg, #35373a 0%, #202225 100%);
+}
+
+.ted-red-box {
+  background: linear-gradient(180deg, #8e2323 0%, #6d1515 100%);
+}
+
+.ted-olive-box {
+  background: linear-gradient(180deg, #828441 0%, #65682b 100%);
+}
+
+/* Custom thin dark scrollbars for the editor */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #131720;
+}
+::-webkit-scrollbar-thumb {
+  background: #2e3646;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #47536b;
+}
