@@ -175,7 +175,7 @@ export function createInitialCardState(): CardState {
         t('icon', 'move_speed'),
         t('text', '/', 'black'),
         t('text', '2', 'black'),
-        t('icon', 'target_all'),
+        t('icon', 'target_all_heroes'),
       ],
       enemyActionEffect: [
         t('text', '-2', 'white'),
@@ -239,7 +239,7 @@ export function createInitialCardState(): CardState {
       actionIcon: 'free_action',
       actionSkill: 'any',
       actionTarget: 7,
-      actionSuccess: [t('glyph', 'pickup_loot')],
+      actionSuccess: [t('icon', 'dungeon_pickup_loot')],
       actionHasFailure: true,
       actionFailure: [t('icon', 'torch_down'), t('text', '1', 'red')],
       trapSkill: 'any',
