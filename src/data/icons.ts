@@ -27,7 +27,10 @@ export const ICON_CATEGORIES: { id: IconDef['category']; label: string }[] = [
   { id: 'sets', label: 'Conjuntos Lendários' },
 ];
 
-export const OFFICIAL_ICONS: IconDef[] = [
+const BASE = import.meta.env.BASE_URL;
+const iconSrc = (file: string) => `${BASE}icons/${file}`;
+
+export const OFFICIAL_ICONS: IconDef[] = ([
   // 1. Hero Icons
   { id: 'attr_health', label: 'Vida', category: 'hero', src: '/icons/attr_health.png', description: 'Vida (Health)' },
   { id: 'attr_focus', label: 'Foco', category: 'hero', src: '/icons/attr_focus.png', description: 'Foco (Focus)' },
@@ -141,7 +144,10 @@ export const OFFICIAL_ICONS: IconDef[] = [
   { id: 'set_lion', label: 'Leão', category: 'sets', src: '/icons/set_lion.png', description: 'Conjunto do Leão' },
   { id: 'set_panther', label: 'Pantera', category: 'sets', src: '/icons/set_panther.png', description: 'Conjunto da Pantera' },
   { id: 'set_phoenix', label: 'Fênix', category: 'sets', src: '/icons/set_phoenix.png', description: 'Conjunto da Fênix' },
-];
+] as IconDef[]).map((icon) => ({
+  ...icon,
+  src: icon.src.startsWith('/icons/') ? iconSrc(icon.src.slice('/icons/'.length)) : icon.src,
+}));
 
 export const ICON_MAP: Record<string, IconDef> = Object.fromEntries(
   OFFICIAL_ICONS.map((icon) => [icon.id, icon])
