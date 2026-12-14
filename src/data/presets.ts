@@ -78,7 +78,7 @@ export function createInitialCardState(): CardState {
       spellCounter: [t('text', '+1', 'orange-box')],
       enemyActionName: 'Get Over Ere',
       enemyActionLeft: [
-        t('icon', 'dungeon_add_enemy'),
+        t('icon', 'dungeon_add_goblin'),
       ],
       enemyActionRight: [
         t('text', '+2', 'black'),
@@ -120,7 +120,7 @@ export function createInitialCardState(): CardState {
         {
           id: 'b3',
           label: 'Espaço Inferior 3',
-          tokens: [t('icon', 'dungeon_add_enemy')],
+          tokens: [t('icon', 'dungeon_add_goblin')],
           tone: 'neutral',
           isEntrance: false,
         },

@@ -88,7 +88,9 @@ export const OFFICIAL_ICONS: IconDef[] = [
   { id: 'torch_down', label: 'Tocha Desce', category: 'dungeon', src: '/icons/torch_down.png', description: 'Mover a Tocha para baixo' },
   { id: 'dungeon_reveal_room', label: 'Revelar Sala', category: 'dungeon', src: '/icons/dungeon_reveal_room.png', description: 'Revelar Carta de Masmorra' },
   { id: 'dungeon_goblin_entrance', label: 'Goblin na Entrada', category: 'dungeon', src: '/icons/dungeon_goblin_entrance.png', description: 'Adicionar Goblin na Entrada' },
-  { id: 'dungeon_add_enemy', label: 'Adicionar Inimigo', category: 'dungeon', src: '/icons/dungeon_add_enemy.png', description: 'Adicionar Goblin/Minion na sala' },
+  { id: 'dungeon_add_goblin', label: 'Adicionar Goblin', category: 'dungeon', src: '/icons/dungeon_add_goblin.png', description: 'Adicionar 1 Goblin na sala' },
+  { id: 'dungeon_add_minion', label: 'Adicionar Minion', category: 'dungeon', src: '/icons/dungeon_add_minion.png', description: 'Adicionar 1 Minion na sala' },
+  { id: 'dungeon_add_enemy', label: 'Adicionar Inimigo', category: 'dungeon', src: '/icons/dungeon_add_enemy.png', description: 'Adicionar Goblin ou Minion na sala' },
   { id: 'dungeon_trap', label: 'Armadilha (!)', category: 'dungeon', src: '/icons/dungeon_trap.png', description: 'Dispara teste de Armadilha' },
   { id: 'dungeon_discover_card', label: 'Descobrir Saque/Magia', category: 'dungeon', src: '/icons/dungeon_discover_card.png', description: 'Descobrir 1 Saque ou Magia' },
   { id: 'dungeon_pickup_card', label: 'Pegar Saque/Magia', category: 'dungeon', src: '/icons/dungeon_pickup_card.png', description: 'Pegar da fileira de descarte' },
@@ -263,6 +265,14 @@ export const QUICK_PRESETS: QuickTokenPreset[] = [
       { kind: 'icon', value: 'torch_up' },
       { kind: 'text', value: '1', style: 'green' },
     ],
+  },
+  {
+    label: '+Goblin na Sala',
+    tokens: [{ kind: 'icon', value: 'dungeon_add_goblin' }],
+  },
+  {
+    label: '+Minion na Sala',
+    tokens: [{ kind: 'icon', value: 'dungeon_add_minion' }],
   },
   {
     label: 'Goblin Head',
