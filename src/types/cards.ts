@@ -9,7 +9,7 @@ export type CardType =
 
 export type SkillType = 'strength' | 'agility' | 'intellect' | 'any';
 export type EquipmentSlot = 'hand' | 'garb' | 'trinket';
-export type LegendarySetType = 'bear' | 'lion' | 'panther' | 'phoenix';
+export type LegendarySetType = 'bear' | 'lion' | 'panther' | 'phoenix' | 'custom';
 export type RoomKind = 'action' | 'trap' | 'encounter';
 
 export type TokenStyle =
@@ -123,7 +123,11 @@ export interface LootCardData {
   secondaryTokens: EffectToken[];
   isLegendary: boolean;
   setAnimal: LegendarySetType;
-  setTriggerIcon: string;
+  customSetImage: string | null;
+  customSetBannerBg: string;
+  customSetUseShieldFrame: boolean;
+  customSetImageScale: number;
+  setTriggerIcon: string; // 'none' or iconId
   setBonus2: EffectToken[];
   setBonus3: EffectToken[];
   setBonus4: EffectToken[];

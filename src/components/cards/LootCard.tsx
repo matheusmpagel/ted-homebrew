@@ -18,7 +18,7 @@ const SLOT_ICON_ID: Record<EquipmentSlot, string> = {
   trinket: 'equip_trinket',
 };
 
-const SET_ICON_ID: Record<LegendarySetType, string> = {
+const SET_ICON_ID: Record<Exclude<LegendarySetType, 'custom'>, string> = {
   bear: 'set_bear',
   lion: 'set_lion',
   panther: 'set_panther',
@@ -29,8 +29,12 @@ export const LootCard: React.FC<Props> = ({ data, art }) => {
   const slotDef = ICON_MAP[SLOT_ICON_ID[data.slot]];
   const primaryActionDef = ICON_MAP[data.primaryActionIcon] ?? ICON_MAP['action_melee'];
   const secondaryTriggerDef = ICON_MAP[data.secondaryTriggerIcon] ?? ICON_MAP['action_missile'];
-  const setTriggerDef = ICON_MAP[data.setTriggerIcon] ?? ICON_MAP['action_melee'];
-  const setAnimalDef = ICON_MAP[SET_ICON_ID[data.setAnimal]];
+  const setTriggerDef =
+    data.setTriggerIcon && data.setTriggerIcon !== 'none'
+      ? ICON_MAP[data.setTriggerIcon]
+      : undefined;
+  const setAnimalDef =
+    data.setAnimal !== 'custom' ? ICON_MAP[SET_ICON_ID[data.setAnimal]] : undefined;
 
   return (
     <div
@@ -129,27 +133,87 @@ export const LootCard: React.FC<Props> = ({ data, art }) => {
             zIndex: 17,
           }}
         >
-          {/* Left Golden-Bronze Set Animal Banner (official cropped shield) */}
+          {/* Left Golden-Bronze Set Banner (official cropped shield OR custom uploaded emblem) */}
           <div className="relative -mt-[34px] shrink-0">
-            {setAnimalDef && (
-              <img
-                src={setAnimalDef.src}
-                alt={data.setAnimal}
-                className="h-[112px] w-auto object-contain drop-shadow-[0_4px_7px_rgba(0,0,0,0.85)]"
-              />
+            {data.setAnimal === 'custom' ? (
+              data.customSetUseShieldFrame ? (
+                <div
+                  className="relative w-[88px] h-[112px] flex items-center justify-center drop-shadow-[0_4px_7px_rgba(0,0,0,0.85)]"
+                >
+                  {/* Exact TED hanging shield shape */}
+                  <svg
+                    width="88"
+                    height="112"
+                    viewBox="0 0 88 112"
+                    className="absolute inset-0 pointer-events-none"
+                  >
+                    <polygon
+                      points="3,3 85,3 85,84 44,109 3,84"
+                      fill={data.customSetBannerBg || '#996c2b'}
+                      stroke="#33200a"
+                      strokeWidth="4"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <div
+                    className="relative z-10 w-[76px] h-[94px] -mt-3 flex items-center justify-center overflow-hidden"
+                    style={{
+                      clipPath: 'polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%)',
+                    }}
+                  >
+                    {data.customSetImage ? (
+                      <img
+                        src={data.customSetImage}
+                        alt="Custom Set Emblem"
+                        className="object-contain max-w-full max-h-full drop-shadow-[0_0_5px_rgba(255,220,160,0.45)]"
+                        style={{
+                          transform: `scale(${(data.customSetImageScale ?? 84) / 100})`,
+                        }}
+                      />
+                    ) : (
+                      <span className="ted-title text-[13px] text-center leading-tight opacity-75 px-1">
+                        SET
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : data.customSetImage ? (
+                <img
+                  src={data.customSetImage}
+                  alt="Custom Set Emblem"
+                  className="h-[112px] max-w-[96px] w-auto object-contain drop-shadow-[0_4px_7px_rgba(0,0,0,0.85)]"
+                  style={{
+                    transform: `scale(${(data.customSetImageScale ?? 100) / 100})`,
+                  }}
+                />
+              ) : (
+                <div className="w-[84px] h-[108px] border-2 border-dashed border-[#d4a65c]/70 rounded flex items-center justify-center bg-black/25">
+                  <span className="ted-title text-[12px] text-center opacity-80">SET</span>
+                </div>
+              )
+            ) : (
+              setAnimalDef && (
+                <img
+                  src={setAnimalDef.src}
+                  alt={data.setAnimal}
+                  className="h-[112px] w-auto object-contain drop-shadow-[0_4px_7px_rgba(0,0,0,0.85)]"
+                />
+              )
             )}
           </div>
 
-          {/* Right: [Trigger Action] : [2pcs] [3pcs] [4pcs] */}
+          {/* Right: Optional [Trigger Action] : [2pcs] [3pcs] [4pcs] */}
           <div className="flex items-center gap-2.5 pb-1">
             {setTriggerDef && (
-              <img
-                src={setTriggerDef.src}
-                alt={setTriggerDef.label}
-                className="h-[62px] object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
-              />
+              <>
+                <img
+                  src={setTriggerDef.src}
+                  alt={setTriggerDef.label}
+                  className="h-[62px] object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
+                />
+                <span className="ted-num-white text-[34px] leading-none">:</span>
+              </>
             )}
-            <span className="ted-num-white text-[34px] leading-none">:</span>
 
             {(
               [

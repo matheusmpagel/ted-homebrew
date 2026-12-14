@@ -66,6 +66,26 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
     e.target.value = '';
   };
 
+  const handleCustomSetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onChange((s) => ({
+          ...s,
+          loot: {
+            ...s.loot,
+            setAnimal: 'custom',
+            customSetImage: reader.result as string,
+          },
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   return (
     <div className="space-y-3.5">
       {/* SHARED ARTWORK UPLOAD ACCORDION */}
@@ -505,7 +525,27 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 {Array.from({ length: Math.max(1, state.boss.health - 1) }, (_, i) => i + 1).map(
                   (n) => {
                     const active = state.boss.altarSpaces.includes(n);
-                    return (
+                    const handleCustomSetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onChange((s) => ({
+          ...s,
+          loot: {
+            ...s.loot,
+            setAnimal: 'custom',
+            customSetImage: reader.result as string,
+          },
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  return (
                       <button
                         key={n}
                         type="button"
@@ -1080,7 +1120,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
 
           <AccordionSection
             title="Conjunto Lendário (Barra Inferior)"
-            subtitle="Urso, Leão, Pantera ou Fênix com bônus 2/3/4 peças"
+            subtitle="Use um dos 4 conjuntos oficiais ou crie o seu com imagem e bônus próprios"
             icon={<Crown className="w-4 h-4" />}
           >
             <label className="inline-flex items-center gap-2 text-xs font-bold text-[#7a1e18] cursor-pointer">
@@ -1102,7 +1142,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               <div className="space-y-3 pt-1">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className={labelCls}>Animal do Conjunto</label>
+                    <label className={labelCls}>Emblema do Conjunto</label>
                     <select
                       className={inputCls}
                       value={state.loot.setAnimal}
@@ -1116,10 +1156,11 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                         }))
                       }
                     >
-                      <option value="bear">Urso (Bear)</option>
-                      <option value="lion">Leão (Lion)</option>
-                      <option value="panther">Pantera (Panther)</option>
-                      <option value="phoenix">Fênix (Phoenix)</option>
+                      <option value="bear">Urso (Oficial)</option>
+                      <option value="lion">Leão (Oficial)</option>
+                      <option value="panther">Pantera (Oficial)</option>
+                      <option value="phoenix">Fênix (Oficial)</option>
+                      <option value="custom">Personalizado (Enviar Imagem)</option>
                     </select>
                   </div>
                   <div>
@@ -1134,14 +1175,129 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                         }))
                       }
                     >
+                      <option value="none">Nenhum (Bônus Passivo)</option>
                       {ACTION_ICON_CHOICES.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.label}
                         </option>
                       ))}
+                      <option value="skill_strength">Teste de Força</option>
+                      <option value="skill_agility">Teste de Agilidade</option>
+                      <option value="skill_intellect">Teste de Intelecto</option>
+                      <option value="skill_any">Qualquer Perícia</option>
                     </select>
                   </div>
                 </div>
+
+                {/* Custom Legendary Set Image Upload & Shield Options */}
+                <div className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-fantasy text-xs font-bold text-[#5c1d18]">
+                      Imagem Personalizada do Conjunto
+                    </span>
+                    {state.loot.setAnimal !== 'custom' && (
+                      <span className="text-[11px] italic text-[#6c4b27]">
+                        (Enviar ativa o modo personalizado)
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-md border-2 border-dashed border-[#8a5d29] bg-[#f8efe0] hover:bg-[#f2e2c4] text-[#3a200d] text-xs font-fantasy font-bold cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5 text-[#8c201b]" />
+                      {state.loot.customSetImage
+                        ? 'Trocar Imagem do Conjunto'
+                        : 'Enviar Imagem do Conjunto'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCustomSetUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {state.loot.customSetImage && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange((s) => ({
+                            ...s,
+                            loot: { ...s.loot, customSetImage: null },
+                          }))
+                        }
+                        className="p-2 rounded-md bg-[#8f211c]/15 hover:bg-[#8f211c]/25 text-[#7a1612] border border-[#8f211c]/45 cursor-pointer"
+                        title="Remover imagem do conjunto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {state.loot.setAnimal === 'custom' && (
+                    <div className="space-y-2 pt-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3d2311] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={state.loot.customSetUseShieldFrame}
+                            onChange={(e) =>
+                              onChange((s) => ({
+                                ...s,
+                                loot: {
+                                  ...s.loot,
+                                  customSetUseShieldFrame: e.target.checked,
+                                },
+                              }))
+                            }
+                            className="accent-[#8f211c]"
+                          />
+                          Moldura de estandarte
+                        </label>
+                        {state.loot.customSetUseShieldFrame && (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-[#3d2311]">Cor:</span>
+                            <input
+                              type="color"
+                              value={state.loot.customSetBannerBg}
+                              onChange={(e) =>
+                                onChange((s) => ({
+                                  ...s,
+                                  loot: {
+                                    ...s.loot,
+                                    customSetBannerBg: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-7 h-6 rounded bg-transparent border border-[#8c673b] cursor-pointer"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className={labelCls}>
+                          Tamanho do Emblema ({state.loot.customSetImageScale}%)
+                        </label>
+                        <input
+                          type="range"
+                          min={40}
+                          max={160}
+                          value={state.loot.customSetImageScale}
+                          onChange={(e) =>
+                            onChange((s) => ({
+                              ...s,
+                              loot: {
+                                ...s.loot,
+                                customSetImageScale: Number(e.target.value),
+                              },
+                            }))
+                          }
+                          className="w-full accent-[#8f211c]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <TokenSequenceEditor
                   label="Bônus (2 Peças ••)"
                   tokens={state.loot.setBonus2}
@@ -1418,7 +1574,27 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   ] as const
                 ).map(([side, lbl]) => {
                   const open = state.room.exits[side];
-                  return (
+                  const handleCustomSetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onChange((s) => ({
+          ...s,
+          loot: {
+            ...s.loot,
+            setAnimal: 'custom',
+            customSetImage: reader.result as string,
+          },
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  return (
                     <button
                       key={side}
                       type="button"
