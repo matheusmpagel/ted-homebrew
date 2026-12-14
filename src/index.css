@@ -2,11 +2,139 @@
 
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Crimson Pro', Georgia, serif;
   }
 }
 
-/* Authentic Tiny Epic Dungeons Typography */
+.font-fantasy {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-lore {
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+/* ==================== MEDIEVAL GUILD BOARD UI THEME ==================== */
+
+/* Dark carved oak tavern Guild Board background with wood planks + torchlight glow */
+.guild-board-bg {
+  background-color: #1c120a;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(217, 134, 42, 0.22) 0%, transparent 56%),
+    radial-gradient(ellipse at 75% 40%, rgba(168, 92, 28, 0.14) 0%, transparent 50%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(12, 7, 3, 0.55) 0px,
+      rgba(12, 7, 3, 0.55) 3px,
+      rgba(52, 33, 18, 0.25) 3px,
+      rgba(42, 26, 14, 0.12) 48px,
+      rgba(26, 15, 8, 0.35) 94px,
+      rgba(10, 5, 2, 0.65) 96px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 200, 130, 0.025) 0px,
+      rgba(255, 200, 130, 0.025) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #27180d 0%, #1b1008 55%, #120a05 100%);
+  background-attachment: fixed;
+}
+
+/* Dark oak tavern header beam */
+.guild-beam {
+  background:
+    linear-gradient(180deg, #331f11 0%, #24150b 55%, #190e07 100%);
+  border-bottom: 3px solid #7d5827;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 198, 120, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+    0 6px 20px rgba(0, 0, 0, 0.72);
+}
+
+/* Aged warm parchment notice pinned onto the Guild Board */
+.guild-parchment {
+  background-color: #ead7b3;
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 249, 232, 0.65), transparent 52%),
+    radial-gradient(ellipse at 85% 88%, rgba(154, 114, 64, 0.28), transparent 55%),
+    radial-gradient(circle at center, transparent 58%, rgba(112, 76, 36, 0.24) 100%);
+  border: 2px solid #7d572c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 214, 0.55),
+    inset 0 0 22px rgba(102, 66, 28, 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.45);
+  color: #29180c;
+}
+
+/* Ornate Guild Display Frame for the Live Card Preview */
+.guild-display-frame {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(196, 126, 44, 0.16) 0%, rgba(24, 14, 8, 0.82) 68%),
+    linear-gradient(145deg, #21150e 0%, #140c07 100%);
+  border: 3px solid #8a622e;
+  box-shadow:
+    inset 0 0 0 2px #2b1a0d,
+    inset 0 0 0 4px rgba(198, 152, 78, 0.3),
+    inset 0 0 45px rgba(0, 0, 0, 0.72),
+    0 14px 36px rgba(0, 0, 0, 0.75);
+}
+
+/* Brass pin / tack stud */
+.brass-pin {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #ffe69d 0%, #c88e32 55%, #5c3a0e 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  border: 1px solid #3f2708;
+}
+
+/* Forged Crimson Wax Seal Primary Button */
+.btn-wax-crimson {
+  background: linear-gradient(180deg, #a82822 0%, #7d1915 55%, #5c100d 100%);
+  border: 2px solid #d49e48;
+  color: #fdf3dc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 175, 0.45),
+    inset 0 -2px 4px rgba(42, 4, 4, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.btn-wax-crimson:hover {
+  background: linear-gradient(180deg, #be3029 0%, #921f1a 55%, #6e1310 100%);
+}
+
+/* Forged Antique Gold Button */
+.btn-forged-gold {
+  background: linear-gradient(180deg, #dfb156 0%, #ba832a 55%, #8c5c16 100%);
+  border: 2px solid #4a2d08;
+  color: #1f1104;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 198, 0.7),
+    inset 0 -2px 3px rgba(72, 42, 8, 0.6),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+}
+.btn-forged-gold:hover {
+  background: linear-gradient(180deg, #edc36b 0%, #cc9334 55%, #9c671a 100%);
+}
+
+/* Dark Leather Secondary Button */
+.btn-tavern-leather {
+  background: linear-gradient(180deg, #3f2716 0%, #2a180c 100%);
+  border: 2px solid #8c6332;
+  color: #f3e2be;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 200, 130, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.btn-tavern-leather:hover {
+  background: linear-gradient(180deg, #4e311c 0%, #372011 100%);
+  border-color: #b88746;
+}
+
+/* ==================== AUTHENTIC TINY EPIC DUNGEONS CARD STYLES (UNCHANGED) ==================== */
 .ted-title {
   font-family: 'Oswald', 'Cinzel', sans-serif;
   font-weight: 700;
@@ -39,7 +167,6 @@
     0 3px 5px rgba(0, 0, 0, 0.7);
 }
 
-/* Authentic Textured Card Surfaces */
 .ted-parchment {
   background-color: #a99780;
   background-image:
@@ -120,18 +247,19 @@
   background: linear-gradient(180deg, #828441 0%, #65682b 100%);
 }
 
-/* Custom thin dark scrollbars for the editor */
+/* Warm oak & brass scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #131720;
+  background: #1a1008;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2e3646;
+  background: #6c4923;
   border-radius: 4px;
+  border: 1px solid #2b190b;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #47536b;
+  background: #8f6230;
 }

@@ -46,8 +46,8 @@ const SKILL_CHOICES: { value: SkillType; label: string }[] = [
 ];
 
 const inputCls =
-  'w-full px-3 py-2 rounded-lg bg-[#0d1118] border border-slate-700/80 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500 transition-colors';
-const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
+  'w-full px-3 py-1.5 rounded-md bg-[#f8efe0] border border-[#9e794c] text-sm font-semibold text-[#26150a] placeholder:text-[#8c6e4b] shadow-[inset_0_1px_3px_rgba(64,38,14,0.16)] focus:outline-none focus:border-[#8f241e] focus:ring-1 focus:ring-[#8f241e]/35 transition-colors';
+const labelCls = 'block text-xs font-bold text-[#3d2311] mb-1';
 
 export const CardForms: React.FC<Props> = ({ state, onChange }) => {
   const updateArt = (patch: Partial<ArtConfig>) =>
@@ -67,19 +67,19 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
   };
 
   return (
-    <div className="space-y-3">
-      {/* SHARED ARTWORK UPLOAD ACCORDION (Always available for every card type!) */}
+    <div className="space-y-3.5">
+      {/* SHARED ARTWORK UPLOAD ACCORDION */}
       <AccordionSection
-        title="Imagem de Fundo (Arte da Carta)"
-        subtitle="Fica atrás de todos os ícones, trilhas e textos"
+        title="Ilustração de Fundo"
+        subtitle="Fica atrás de todas as runas, trilhas e molduras"
         icon={<ImageIcon className="w-4 h-4" />}
         defaultOpen
       >
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <label className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 text-xs font-semibold cursor-pointer transition-colors">
-              <Upload className="w-4 h-4" />
-              {state.art.dataUrl ? 'Trocar Imagem' : 'Enviar Imagem (PNG, JPG, WebP)'}
+            <label className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-md border-2 border-dashed border-[#8a5d29] bg-[#f7edd6] hover:bg-[#efe0be] text-[#3a200d] text-xs font-fantasy font-bold tracking-wide cursor-pointer transition-colors shadow-inner">
+              <Upload className="w-4 h-4 text-[#8c201b]" />
+              {state.art.dataUrl ? 'Trocar Ilustração' : 'Enviar Imagem (PNG, JPG, WebP)'}
               <input
                 type="file"
                 accept="image/*"
@@ -91,7 +91,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               <button
                 type="button"
                 onClick={() => updateArt({ dataUrl: null })}
-                className="p-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer"
+                className="p-2.5 rounded-md bg-[#8f211c]/15 hover:bg-[#8f211c]/25 text-[#7a1612] border border-[#8f211c]/45 cursor-pointer"
                 title="Remover imagem"
               >
                 <Trash2 className="w-4 h-4" />
@@ -108,7 +108,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={240}
                 value={state.art.scale}
                 onChange={(e) => updateArt({ scale: Number(e.target.value) })}
-                className="w-full accent-amber-500"
+                className="w-full accent-[#8f211c]"
               />
             </div>
             <div>
@@ -119,7 +119,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={50}
                 value={state.art.offsetX}
                 onChange={(e) => updateArt({ offsetX: Number(e.target.value) })}
-                className="w-full accent-amber-500"
+                className="w-full accent-[#8f211c]"
               />
             </div>
             <div>
@@ -130,18 +130,20 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={50}
                 value={state.art.offsetY}
                 onChange={(e) => updateArt({ offsetY: Number(e.target.value) })}
-                className="w-full accent-amber-500"
+                className="w-full accent-[#8f211c]"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <label className="text-xs text-slate-400">Cor de fundo (caso imagem tenha transparência)</label>
+          <div className="flex items-center justify-between pt-1 border-t border-[#b59264]/40">
+            <label className="text-xs italic text-[#54371c]">
+              Cor de fundo (caso a imagem tenha transparência)
+            </label>
             <input
               type="color"
               value={state.art.bgColor}
               onChange={(e) => updateArt({ bgColor: e.target.value })}
-              className="w-9 h-7 rounded bg-transparent border border-slate-700 cursor-pointer"
+              className="w-9 h-7 rounded bg-transparent border border-[#8c673b] cursor-pointer"
             />
           </div>
         </div>
@@ -151,7 +153,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
       {state.type === 'hero' && (
         <>
           <AccordionSection
-            title="Identidade & Atributos do Herói"
+            title="Crônica & Atributos do Herói"
             icon={<Shield className="w-4 h-4" />}
             defaultOpen
           >
@@ -264,7 +266,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               }
             />
             <TokenSequenceEditor
-              label="Custo (Chevron verde-oliva — deixe vazio se não houver)"
+              label="Custo (Chevron verde-oliva — vazio se gratuito)"
               tokens={state.hero.abilityCost}
               onChange={(next) =>
                 onChange((s) => ({ ...s, hero: { ...s.hero, abilityCost: next } }))
@@ -277,7 +279,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 onChange((s) => ({ ...s, hero: { ...s.hero, abilityEffect: next } }))
               }
             />
-            <div className="grid grid-cols-3 gap-2.5 pt-1 border-t border-slate-800">
+            <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#b59264]/50">
               <div>
                 <label className={labelCls}>Descanso (+Vida)</label>
                 <input
@@ -330,10 +332,10 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
           </AccordionSection>
 
           <AccordionSection
-            title="Slots Iniciais de Mão (Barra Inferior)"
+            title="Equipamentos Iniciais de Mão"
             icon={<Swords className="w-4 h-4" />}
           >
-            <div className="space-y-3 pb-3 border-b border-slate-800">
+            <div className="space-y-3 pb-3 border-b border-[#b59264]/50">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className={labelCls}>Mão 1 — Nome</label>
@@ -497,7 +499,6 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
             </div>
 
-            {/* Altar Space Selector */}
             <div>
               <label className={labelCls}>Espaços com Selo de Altar (clique para marcar)</label>
               <div className="flex flex-wrap gap-1.5">
@@ -519,10 +520,10 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                             },
                           }))
                         }
-                        className={`w-8 h-8 rounded-lg font-bold text-xs border cursor-pointer transition-colors ${
+                        className={`w-8 h-8 rounded font-fantasy font-bold text-xs border-2 cursor-pointer transition-colors ${
                           active
-                            ? 'bg-amber-500 text-slate-950 border-amber-300'
-                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                            ? 'bg-[#8f201b] text-[#fdebc8] border-[#d69f42]'
+                            : 'bg-[#f8efe0] text-[#3a2210] border-[#9e794c] hover:border-[#6e491e]'
                         }`}
                       >
                         {n}
@@ -566,7 +567,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             icon={<Skull className="w-4 h-4" />}
             defaultOpen
           >
-            <div className="space-y-2.5 pb-3 border-b border-slate-800">
+            <div className="space-y-2.5 pb-3 border-b border-[#b59264]/50">
               <div>
                 <label className={labelCls}>Nome da Ação de Inimigo</label>
                 <input
@@ -636,10 +637,12 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               {state.boss.heroSpaces.map((sp, idx) => (
                 <div
                   key={sp.id}
-                  className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2"
+                  className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-amber-300">{sp.label}</span>
+                    <span className="font-fantasy text-xs font-bold text-[#6e1c16]">
+                      {sp.label}
+                    </span>
                     <div className="flex items-center gap-2">
                       <select
                         value={sp.tone}
@@ -653,16 +656,17 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                             return { ...s, boss: { ...s.boss, heroSpaces: next } };
                           })
                         }
-                        className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200"
+                        className="px-2 py-0.5 rounded bg-[#f8efe0] border border-[#9e794c] text-xs font-semibold text-[#2b180b]"
                       >
                         <option value="neutral">Caixa Cinza</option>
                         <option value="danger">Caixa Vermelha</option>
                       </select>
                       {idx >= 1 && idx <= 4 && (
-                        <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+                        <label className="inline-flex items-center gap-1 text-xs font-bold text-[#3d2311] cursor-pointer">
                           <input
                             type="radio"
                             name="bossEntrance"
+                            className="accent-[#8f211c]"
                             checked={sp.isEntrance}
                             onChange={() =>
                               onChange((s) => ({
@@ -852,7 +856,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 />
               </div>
               <div>
-                <label className={labelCls}>Defesa (1 hit kill)</label>
+                <label className={labelCls}>Defesa (abate em 1 golpe)</label>
                 <input
                   type="number"
                   min={1}
@@ -1002,8 +1006,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               }
             />
 
-            <div className="pt-2 border-t border-slate-800 space-y-2.5">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+            <div className="pt-2 border-t border-[#b59264]/50 space-y-2.5">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.loot.hasSecondary}
@@ -1013,7 +1017,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       loot: { ...s.loot, hasSecondary: e.target.checked },
                     }))
                   }
-                  className="accent-amber-500"
+                  className="accent-[#8f211c]"
                 />
                 Adicionar Segunda Caixa de Efeito
               </label>
@@ -1066,10 +1070,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                     label="Ícones do Efeito Secundário"
                     tokens={state.loot.secondaryTokens}
                     onChange={(next) =>
-                      onChange((s) => ({
-                        ...s,
-                        loot: { ...s.loot, secondaryTokens: next },
-                      }))
+                      onChange((s) => ({ ...s, loot: { ...s.loot, secondaryTokens: next } }))
                     }
                   />
                 </>
@@ -1082,7 +1083,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             subtitle="Urso, Leão, Pantera ou Fênix com bônus 2/3/4 peças"
             icon={<Crown className="w-4 h-4" />}
           >
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-amber-200 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#7a1e18] cursor-pointer">
               <input
                 type="checkbox"
                 checked={state.loot.isLegendary}
@@ -1092,7 +1093,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                     loot: { ...s.loot, isLegendary: e.target.checked },
                   }))
                 }
-                className="accent-amber-500"
+                className="accent-[#8f211c]"
               />
               Ativar Barra de Conjunto Lendário
             </label>
@@ -1282,8 +1283,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               }
             />
 
-            <div className="pt-2 border-t border-slate-800 space-y-2.5">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+            <div className="pt-2 border-t border-[#b59264]/50 space-y-2.5">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.spell.hasFailure}
@@ -1293,7 +1294,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       spell: { ...s.spell, hasFailure: e.target.checked },
                     }))
                   }
-                  className="accent-amber-500"
+                  className="accent-[#8f211c]"
                 />
                 Possui Penalidade em caso de Falha (✗)
               </label>
@@ -1375,7 +1376,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             </div>
 
             <div className="flex flex-wrap gap-4">
-              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.room.showName}
@@ -1385,11 +1386,11 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       room: { ...s.room, showName: e.target.checked },
                     }))
                   }
-                  className="accent-amber-500"
+                  className="accent-[#8f211c]"
                 />
                 Exibir Nome na Carta
               </label>
-              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.room.hasAltar}
@@ -1399,13 +1400,12 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       room: { ...s.room, hasAltar: e.target.checked },
                     }))
                   }
-                  className="accent-amber-500"
+                  className="accent-[#8f211c]"
                 />
                 Selo de Altar (Ato 2)
               </label>
             </div>
 
-            {/* 4-way corridor exits toggle */}
             <div>
               <label className={labelCls}>Saídas / Corredores Abertos</label>
               <div className="grid grid-cols-4 gap-2">
@@ -1431,10 +1431,10 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                           },
                         }))
                       }
-                      className={`py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                      className={`py-1.5 rounded text-xs font-bold border-2 cursor-pointer transition-colors ${
                         open
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                          : 'bg-slate-900 text-slate-400 border-slate-700'
+                          ? 'bg-[#2a5934] text-[#f4f0dc] border-[#1b3d22]'
+                          : 'bg-[#e6d2ab] text-[#5e4326] border-[#9e7a4c]'
                       }`}
                     >
                       {lbl}: {open ? 'Aberto' : 'Parede'}
@@ -1452,8 +1452,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
           >
             {state.room.roomKind === 'trap' && (
               <div className="space-y-3">
-                <div className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2.5">
-                  <div className="text-xs font-semibold text-rose-300">
+                <div className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2.5">
+                  <div className="font-fantasy text-xs font-bold text-[#8a1c17]">
                     Lado Esquerdo — Armadilha (!)
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1502,8 +1502,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   />
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-[#0d1118] border border-slate-800 space-y-2.5">
-                  <div className="text-xs font-semibold text-sky-300">
+                <div className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2.5">
+                  <div className="font-fantasy text-xs font-bold text-[#1d4c6b]">
                     Lado Direito — Desarmar Armadilha
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1619,7 +1619,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   }
                 />
 
-                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={state.room.actionHasFailure}
@@ -1629,7 +1629,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                         room: { ...s.room, actionHasFailure: e.target.checked },
                       }))
                     }
-                    className="accent-amber-500"
+                    className="accent-[#8f211c]"
                   />
                   Possui Penalidade em Falha (✗)
                 </label>

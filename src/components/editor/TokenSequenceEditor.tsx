@@ -19,11 +19,11 @@ interface Props {
 const STYLE_OPTIONS: { value: TokenStyle; label: string; preview: string }[] = [
   { value: 'grey-box', label: 'Mod Herói (Cinza)', preview: 'bg-neutral-500 text-white' },
   { value: 'orange-box', label: 'Mod Inimigo (Laranja)', preview: 'bg-amber-600 text-white' },
-  { value: 'white', label: 'Branco', preview: 'bg-slate-800 text-white' },
-  { value: 'black', label: 'Preto', preview: 'bg-slate-200 text-black' },
-  { value: 'red', label: 'Vermelho', preview: 'bg-slate-200 text-red-700' },
-  { value: 'gold', label: 'Dourado', preview: 'bg-slate-200 text-amber-700' },
-  { value: 'green', label: 'Verde', preview: 'bg-slate-200 text-emerald-700' },
+  { value: 'white', label: 'Branco', preview: 'bg-[#2c1c10] text-white' },
+  { value: 'black', label: 'Preto', preview: 'bg-[#f6ebd4] text-black' },
+  { value: 'red', label: 'Vermelho', preview: 'bg-[#f6ebd4] text-red-700' },
+  { value: 'gold', label: 'Dourado', preview: 'bg-[#f6ebd4] text-amber-800' },
+  { value: 'green', label: 'Verde', preview: 'bg-[#f6ebd4] text-emerald-800' },
 ];
 
 export const TokenSequenceEditor: React.FC<Props> = ({
@@ -66,14 +66,14 @@ export const TokenSequenceEditor: React.FC<Props> = ({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-slate-300">{label}</label>
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-xs font-bold text-[#3b2210]">{label}</label>
+        <div className="flex items-center gap-2 shrink-0">
           {tokens.length > 0 && (
             <button
               type="button"
               onClick={() => onChange([])}
-              className="text-[11px] text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#7a3b20] hover:text-[#a61c1c] transition-colors cursor-pointer"
               title="Limpar ícones"
             >
               Limpar
@@ -82,7 +82,7 @@ export const TokenSequenceEditor: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#3b2212] hover:bg-[#523018] text-[#f2cb79] border border-[#8f6632] text-xs font-semibold shadow-sm transition-colors cursor-pointer"
           >
             {pickerOpen ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
             {pickerOpen ? 'Fechar' : 'Ícone / Valor'}
@@ -90,17 +90,17 @@ export const TokenSequenceEditor: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Current token chips */}
-      <div className="min-h-[42px] p-1.5 rounded-lg bg-[#0d1118] border border-slate-800 flex flex-wrap items-center gap-1.5">
+      {/* Current token chips on recessed parchment tray */}
+      <div className="min-h-[44px] p-1.5 rounded-md bg-[#f7edd6] border border-[#a58152] shadow-[inset_0_1px_4px_rgba(68,42,14,0.18)] flex flex-wrap items-center gap-1.5">
         {tokens.length === 0 ? (
-          <span className="text-[11px] text-slate-500 px-1.5">
-            Vazio — clique em "+ Ícone / Valor" para montar o efeito
+          <span className="text-xs italic text-[#7a5b39] px-1.5">
+            Vazio — clique em &ldquo;+ Ícone / Valor&rdquo; para gravar runas e efeitos
           </span>
         ) : (
           tokens.map((tok, idx) => (
             <div
               key={tok.id}
-              className="group inline-flex items-center gap-1 px-1.5 py-1 rounded-md bg-slate-800/90 border border-slate-700/80 text-xs"
+              className="inline-flex items-center gap-1 px-1.5 py-1 rounded bg-[#2d1b0f] border border-[#7c562a] text-xs shadow-sm"
             >
               {tok.kind === 'icon' && ICON_MAP[tok.value] ? (
                 <img
@@ -111,7 +111,7 @@ export const TokenSequenceEditor: React.FC<Props> = ({
               ) : tok.kind === 'glyph' ? (
                 <CardGlyph glyph={tok.value} size={20} />
               ) : (
-                <span className="font-mono font-bold text-slate-100 px-1">
+                <span className="font-mono font-bold text-[#f7e7c4] px-1">
                   {tok.value}
                 </span>
               )}
@@ -119,7 +119,7 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                 type="button"
                 onClick={() => move(idx, -1)}
                 disabled={idx === 0}
-                className="text-slate-500 hover:text-slate-200 disabled:opacity-25 cursor-pointer"
+                className="text-[#a5865c] hover:text-[#f8e6be] disabled:opacity-25 cursor-pointer"
                 title="Mover para esquerda"
               >
                 <ArrowLeft className="w-3 h-3" />
@@ -128,7 +128,7 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                 type="button"
                 onClick={() => move(idx, 1)}
                 disabled={idx === tokens.length - 1}
-                className="text-slate-500 hover:text-slate-200 disabled:opacity-25 cursor-pointer"
+                className="text-[#a5865c] hover:text-[#f8e6be] disabled:opacity-25 cursor-pointer"
                 title="Mover para direita"
               >
                 <ArrowRight className="w-3 h-3" />
@@ -136,7 +136,7 @@ export const TokenSequenceEditor: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => removeAt(idx)}
-                className="text-slate-400 hover:text-rose-400 cursor-pointer"
+                className="text-[#c28e62] hover:text-rose-400 cursor-pointer"
                 title="Remover"
               >
                 <Trash2 className="w-3 h-3" />
@@ -146,10 +146,10 @@ export const TokenSequenceEditor: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Inline Picker Panel */}
+      {/* Inline Leather & Brass Rune Picker Panel */}
       {pickerOpen && (
-        <div className="p-2.5 rounded-lg bg-[#101520] border border-amber-500/35 space-y-2.5 shadow-lg">
-          <div className="flex gap-1 border-b border-slate-800 pb-2">
+        <div className="p-2.5 rounded-lg bg-[#24150b] border-2 border-[#946a34] space-y-2.5 shadow-xl text-[#f3e3c2]">
+          <div className="flex gap-1 border-b border-[#5e3d1c] pb-2">
             {(
               [
                 ['quick', 'Atalhos'],
@@ -161,10 +161,10 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                 key={k}
                 type="button"
                 onClick={() => setTab(k)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded text-xs font-fantasy font-bold transition-colors cursor-pointer ${
                   tab === k
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-[#c99238] text-[#1e1005]'
+                    : 'bg-[#382212] text-[#e0c79a] hover:bg-[#4a2e19]'
                 }`}
               >
                 {lbl}
@@ -179,9 +179,9 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                   key={p.label}
                   type="button"
                   onClick={() => addPreset(p.tokens)}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#362011] hover:bg-[#4c2e19] border border-[#7c562a] text-xs font-semibold text-[#f4e4c1] transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-2.5 h-2.5 text-amber-400" />
+                  <Sparkles className="w-2.5 h-2.5 text-[#e6b355]" />
                   {p.label}
                 </button>
               ))}
@@ -196,10 +196,10 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                     key={c.id}
                     type="button"
                     onClick={() => setIconCat(c.id)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
                       iconCat === c.id
-                        ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40'
-                        : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#94211b] text-[#fdecc8] border border-[#d49a43]'
+                        : 'bg-[#362011] text-[#d4bc92] hover:text-white'
                     }`}
                   >
                     {c.label}
@@ -213,14 +213,14 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                     type="button"
                     onClick={() => addIcon(ic.id)}
                     title={`${ic.label}: ${ic.description}`}
-                    className="flex flex-col items-center justify-center gap-1 p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 transition-colors cursor-pointer"
+                    className="flex flex-col items-center justify-center gap-1 p-1.5 rounded bg-[#352012] hover:bg-[#4c2f1b] border border-[#724e26] transition-colors cursor-pointer"
                   >
                     <img
                       src={ic.src}
                       alt={ic.label}
                       className="h-7 w-auto object-contain"
                     />
-                    <span className="text-[9px] text-slate-300 text-center leading-tight line-clamp-2">
+                    <span className="text-[10px] text-[#f0dec0] text-center leading-tight line-clamp-2">
                       {ic.label}
                     </span>
                   </button>
@@ -237,14 +237,14 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                   value={customVal}
                   onChange={(e) => setCustomVal(e.target.value)}
                   placeholder="+1, -2, 3, /"
-                  className="flex-1 px-2.5 py-1.5 rounded-md bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"
+                  className="flex-1 px-2.5 py-1.5 rounded bg-[#f7edd6] border border-[#967042] text-sm font-bold text-[#241409] focus:outline-none focus:border-[#d49c42]"
                 />
                 <button
                   type="button"
                   onClick={addCustomText}
-                  className="px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs cursor-pointer"
+                  className="btn-forged-gold px-3 py-1.5 rounded font-fantasy font-bold text-xs cursor-pointer"
                 >
-                  Adicionar
+                  Gravar
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -253,10 +253,10 @@ export const TokenSequenceEditor: React.FC<Props> = ({
                     key={opt.value}
                     type="button"
                     onClick={() => setCustomStyle(opt.value)}
-                    className={`px-2 py-1 rounded text-[10px] font-semibold border cursor-pointer ${
+                    className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer ${
                       customStyle === opt.value
-                        ? 'border-amber-400 ring-1 ring-amber-400'
-                        : 'border-slate-700 opacity-75 hover:opacity-100'
+                        ? 'border-[#f0bd5e] ring-2 ring-[#f0bd5e]/60'
+                        : 'border-[#6b4b25] opacity-80 hover:opacity-100'
                     } ${opt.preview}`}
                   >
                     {opt.label}

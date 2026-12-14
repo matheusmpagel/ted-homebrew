@@ -18,37 +18,40 @@ export const IconReferenceModal: React.FC<Props> = ({ open, onClose }) => {
       : OFFICIAL_ICONS.filter((i) => i.category === cat);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl max-h-[86vh] rounded-2xl border border-slate-700 bg-[#131822] shadow-2xl flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-amber-400" />
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="guild-parchment relative w-full max-w-4xl max-h-[86vh] rounded-xl flex flex-col overflow-hidden border-[3px] border-[#6b4319]">
+        {/* Header leather strip */}
+        <div className="guild-beam flex items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-md bg-[#8f201b] border border-[#d69f42] flex items-center justify-center text-[#fbe9c0] shadow">
+              <BookOpen className="w-5 h-5" />
+            </span>
             <div>
-              <h2 className="text-base font-bold text-slate-100">
-                Guia Oficial de Iconografia — Tiny Epic Dungeons
+              <h2 className="font-fantasy text-base font-bold text-[#f6dfaa] tracking-wide">
+                Grimório Oficial de Iconografia
               </h2>
-              <p className="text-xs text-slate-400">
-                Todos os {OFFICIAL_ICONS.length} ícones oficiais disponíveis no criador
+              <p className="text-xs italic text-[#cbb186]">
+                Todas as {OFFICIAL_ICONS.length} runas e ícones de Tiny Epic Dungeons
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-2 rounded-md bg-[#3c2312] hover:bg-[#523018] text-[#e6c78c] border border-[#805a2c] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="px-5 py-3 border-b border-slate-800 flex flex-wrap gap-1.5">
+        <div className="px-5 py-3 border-b border-[#a88250] bg-[#e2cba0] flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setCat('all')}
-            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1 rounded font-fantasy text-xs font-bold border cursor-pointer transition-colors ${
               cat === 'all'
-                ? 'bg-amber-500 text-slate-950'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                ? 'bg-[#8f201b] text-[#fdf0cf] border-[#4e100d]'
+                : 'bg-[#f6ebd4] text-[#3a2210] border-[#9e794c] hover:bg-[#eddcb8]'
             }`}
           >
             Todos ({OFFICIAL_ICONS.length})
@@ -58,10 +61,10 @@ export const IconReferenceModal: React.FC<Props> = ({ open, onClose }) => {
               key={c.id}
               type="button"
               onClick={() => setCat(c.id)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+              className={`px-3 py-1 rounded font-fantasy text-xs font-bold border cursor-pointer transition-colors ${
                 cat === c.id
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-[#8f201b] text-[#fdf0cf] border-[#4e100d]'
+                  : 'bg-[#f6ebd4] text-[#3a2210] border-[#9e794c] hover:bg-[#eddcb8]'
               }`}
             >
               {c.label}
@@ -73,9 +76,9 @@ export const IconReferenceModal: React.FC<Props> = ({ open, onClose }) => {
           {list.map((icon) => (
             <div
               key={icon.id}
-              className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0d1118] border border-slate-800"
+              className="flex items-center gap-3 p-2.5 rounded-md bg-[#f7edd6] border border-[#a98456] shadow-sm"
             >
-              <div className="w-11 h-11 rounded-lg bg-slate-800/80 flex items-center justify-center shrink-0 p-1">
+              <div className="w-11 h-11 rounded bg-[#2a190d] border border-[#7c562a] flex items-center justify-center shrink-0 p-1">
                 <img
                   src={icon.src}
                   alt={icon.label}
@@ -83,10 +86,10 @@ export const IconReferenceModal: React.FC<Props> = ({ open, onClose }) => {
                 />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-100 truncate">
+                <div className="text-xs font-bold text-[#2b170a] truncate">
                   {icon.label}
                 </div>
-                <div className="text-[11px] text-slate-400 leading-tight line-clamp-2">
+                <div className="text-xs italic text-[#5e3e20] leading-tight line-clamp-2">
                   {icon.description}
                 </div>
               </div>
