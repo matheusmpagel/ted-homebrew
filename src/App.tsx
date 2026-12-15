@@ -21,12 +21,14 @@ import {
   Eye,
   Layers,
   Hammer,
+  BookMarked,
 } from 'lucide-react';
 import { CardState, CardType } from './types/cards';
 import { createInitialCardState } from './data/presets';
 import { CARD_DIMENSIONS, CardRenderer } from './components/cards/CardRenderer';
 import { CardForms } from './components/editor/CardForms';
 import { CardBacksGallery } from './components/editor/CardBacksGallery';
+import { RulesGuide } from './components/editor/RulesGuide';
 import { IconReferenceModal } from './components/editor/IconReferenceModal';
 
 const CARD_TYPE_TABS: {
@@ -134,7 +136,7 @@ function getActiveCardTitle(state: CardState): string {
 }
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<'forge' | 'backs'>('forge');
+  const [activeSection, setActiveSection] = useState<'forge' | 'backs' | 'rules'>('forge');
   const [state, setState] = useState<CardState>(() => createInitialCardState());
   const [guideOpen, setGuideOpen] = useState(false);
   const [exporting, setExporting] = useState<'png' | 'jpg' | null>(null);
@@ -338,19 +340,20 @@ export default function App() {
         </div>
       </header>
 
-      {/* Primary Guild Navigation Tabs: Forja de Cartas | Versos das Cartas */}
+      {/* Primary Guild Navigation Tabs: Forja de Cartas | Versos das Cartas | Guia de Regras */}
       <nav
         aria-label="Seções do site"
         className="max-w-[1520px] w-full mx-auto px-3 sm:px-6 pt-3.5 sm:pt-4"
       >
-        <div className="grid grid-cols-2 sm:inline-flex gap-2 p-1.5 rounded-lg bg-[#211309]/90 border-2 border-[#7d5827] shadow-[0_4px_14px_rgba(0,0,0,0.6)]">
+        <div className="grid grid-cols-3 sm:inline-flex gap-1.5 sm:gap-2 p-1.5 rounded-lg bg-[#211309]/90 border-2 border-[#7d5827] shadow-[0_4px_14px_rgba(0,0,0,0.6)]">
           <button
             type="button"
             onClick={() => {
               setActiveSection('forge');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
+            aria-label="Forja de Cartas"
+            className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
               activeSection === 'forge'
                 ? 'bg-[#8b1e1a] border border-[#d69f42] text-[#fdf1d4] shadow-md'
                 : 'text-[#d8be92] hover:text-[#fdf1d4] hover:bg-[#362011]/80 border border-transparent'
@@ -361,7 +364,8 @@ export default function App() {
                 activeSection === 'forge' ? 'text-[#f2c86e]' : 'text-[#c2944a]'
               }`}
             />
-            <span>Forja de Cartas</span>
+            <span className="sm:hidden">Forja</span>
+            <span className="hidden sm:inline">Forja de Cartas</span>
           </button>
           <button
             type="button"
@@ -369,7 +373,8 @@ export default function App() {
               setActiveSection('backs');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
+            aria-label="Versos das Cartas"
+            className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
               activeSection === 'backs'
                 ? 'bg-[#8b1e1a] border border-[#d69f42] text-[#fdf1d4] shadow-md'
                 : 'text-[#d8be92] hover:text-[#fdf1d4] hover:bg-[#362011]/80 border border-transparent'
@@ -380,7 +385,29 @@ export default function App() {
                 activeSection === 'backs' ? 'text-[#f2c86e]' : 'text-[#c2944a]'
               }`}
             />
-            <span>Versos das Cartas</span>
+            <span className="sm:hidden">Versos</span>
+            <span className="hidden sm:inline">Versos das Cartas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('rules');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label="Guia de Regras"
+            className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
+              activeSection === 'rules'
+                ? 'bg-[#8b1e1a] border border-[#d69f42] text-[#fdf1d4] shadow-md'
+                : 'text-[#d8be92] hover:text-[#fdf1d4] hover:bg-[#362011]/80 border border-transparent'
+            }`}
+          >
+            <BookMarked
+              className={`w-4 h-4 shrink-0 ${
+                activeSection === 'rules' ? 'text-[#f2c86e]' : 'text-[#c2944a]'
+              }`}
+            />
+            <span className="sm:hidden">Regras</span>
+            <span className="hidden sm:inline">Guia de Regras</span>
           </button>
         </div>
       </nav>
@@ -388,6 +415,10 @@ export default function App() {
       {activeSection === 'backs' ? (
         <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
           <CardBacksGallery onToast={showToast} />
+        </main>
+      ) : activeSection === 'rules' ? (
+        <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
+          <RulesGuide onOpenIconGrimoire={() => setGuideOpen(true)} />
         </main>
       ) : (
         /* Main Guild Notice Board Split Layout */
