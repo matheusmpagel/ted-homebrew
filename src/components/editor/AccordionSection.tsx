@@ -21,13 +21,14 @@ export const AccordionSection: React.FC<Props> = ({
   return (
     <div className="guild-parchment relative rounded-lg overflow-hidden">
       {/* Subtle brass tack studs in top corners */}
-      <span className="brass-pin absolute top-2 left-2 pointer-events-none opacity-85" />
-      <span className="brass-pin absolute top-2 right-2 pointer-events-none opacity-85" />
+      <span className="brass-pin absolute top-1.5 left-1.5 sm:top-2 sm:left-2 pointer-events-none opacity-85" />
+      <span className="brass-pin absolute top-1.5 right-1.5 sm:top-2 sm:right-2 pointer-events-none opacity-85" />
 
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-6 py-3 text-left hover:bg-[#8a5d29]/10 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-3 text-left hover:bg-[#8a5d29]/10 active:bg-[#8a5d29]/15 transition-colors cursor-pointer touch-manipulation"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {icon && (
@@ -36,11 +37,11 @@ export const AccordionSection: React.FC<Props> = ({
             </span>
           )}
           <div className="min-w-0">
-            <div className="font-fantasy text-sm font-bold text-[#2b170a] tracking-wide">
+            <div className="font-fantasy text-sm font-bold text-[#2b170a] tracking-wide leading-snug">
               {title}
             </div>
             {subtitle && (
-              <div className="text-xs italic text-[#5c3c1e] truncate">
+              <div className="text-xs italic text-[#5c3c1e] line-clamp-2 sm:truncate">
                 {subtitle}
               </div>
             )}
@@ -53,7 +54,7 @@ export const AccordionSection: React.FC<Props> = ({
         />
       </button>
       {open && (
-        <div className="px-5 pb-4 pt-3 border-t border-[#9c7444]/60 space-y-3.5 bg-[#f4e7cb]/45">
+        <div className="px-3.5 sm:px-5 pb-4 pt-3 border-t border-[#9c7444]/60 space-y-3.5 bg-[#f4e7cb]/45">
           {children}
         </div>
       )}

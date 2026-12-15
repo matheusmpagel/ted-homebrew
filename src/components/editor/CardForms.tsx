@@ -9,6 +9,7 @@ import {
   Crown,
   Upload,
   Trash2,
+  RotateCcw,
 } from 'lucide-react';
 import {
   ArtConfig,
@@ -20,6 +21,7 @@ import {
 } from '../../types/cards';
 import { AccordionSection } from './AccordionSection';
 import { TokenSequenceEditor } from './TokenSequenceEditor';
+import { NumberStepper } from './NumberStepper';
 
 interface Props {
   state: CardState;
@@ -46,7 +48,7 @@ const SKILL_CHOICES: { value: SkillType; label: string }[] = [
 ];
 
 const inputCls =
-  'w-full px-3 py-1.5 rounded-md bg-[#f8efe0] border border-[#9e794c] text-sm font-semibold text-[#26150a] placeholder:text-[#8c6e4b] shadow-[inset_0_1px_3px_rgba(64,38,14,0.16)] focus:outline-none focus:border-[#8f241e] focus:ring-1 focus:ring-[#8f241e]/35 transition-colors';
+  'w-full h-10 sm:h-9 px-3 py-1.5 rounded-md bg-[#f8efe0] border border-[#9e794c] text-base sm:text-sm font-semibold text-[#26150a] placeholder:text-[#8c6e4b] shadow-[inset_0_1px_3px_rgba(64,38,14,0.16)] focus:outline-none focus:border-[#8f241e] focus:ring-1 focus:ring-[#8f241e]/35 transition-colors';
 const labelCls = 'block text-xs font-bold text-[#3d2311] mb-1';
 
 export const CardForms: React.FC<Props> = ({ state, onChange }) => {
@@ -119,7 +121,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className={labelCls}>Zoom ({state.art.scale}%)</label>
               <input
@@ -128,7 +130,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={240}
                 value={state.art.scale}
                 onChange={(e) => updateArt({ scale: Number(e.target.value) })}
-                className="w-full accent-[#8f211c]"
+                className="guild-range w-full accent-[#8f211c]"
               />
             </div>
             <div>
@@ -139,7 +141,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={50}
                 value={state.art.offsetX}
                 onChange={(e) => updateArt({ offsetX: Number(e.target.value) })}
-                className="w-full accent-[#8f211c]"
+                className="guild-range w-full accent-[#8f211c]"
               />
             </div>
             <div>
@@ -150,12 +152,23 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 max={50}
                 value={state.art.offsetY}
                 onChange={(e) => updateArt({ offsetY: Number(e.target.value) })}
-                className="w-full accent-[#8f211c]"
+                className="guild-range w-full accent-[#8f211c]"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-[#b59264]/40">
+          {(state.art.scale !== 100 || state.art.offsetX !== 0 || state.art.offsetY !== 0) && (
+            <button
+              type="button"
+              onClick={() => updateArt({ scale: 100, offsetX: 0, offsetY: 0 })}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7a1e18] hover:text-[#5c120d] py-1 cursor-pointer touch-manipulation"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Centralizar zoom e posição da arte
+            </button>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#b59264]/40">
             <label className="text-xs italic text-[#54371c]">
               Cor de fundo (caso a imagem tenha transparência)
             </label>
@@ -163,7 +176,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               type="color"
               value={state.art.bgColor}
               onChange={(e) => updateArt({ bgColor: e.target.value })}
-              className="w-9 h-7 rounded bg-transparent border border-[#8c673b] cursor-pointer"
+              className="w-11 h-9 sm:w-9 sm:h-7 rounded bg-transparent border border-[#8c673b] cursor-pointer"
             />
           </div>
         </div>
@@ -177,7 +190,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             icon={<Shield className="w-4 h-4" />}
             defaultOpen
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Nome do Herói</label>
                 <input
@@ -200,29 +213,28 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {(
                 [
-                  ['health', 'Vida Máx', 4, 10],
-                  ['focus', 'Foco Máx', 3, 10],
+                  ['health', 'Vida Máx (1–10)', 1, 10],
+                  ['focus', 'Foco Máx (1–10)', 1, 10],
                   ['speed', 'Velocidade', 1, 8],
                   ['defense', 'Defesa', 1, 8],
                 ] as const
               ).map(([field, lbl, min, max]) => (
                 <div key={field}>
                   <label className={labelCls}>{lbl}</label>
-                  <input
-                    type="number"
+                  <NumberStepper
+                    ariaLabel={lbl}
                     min={min}
                     max={max}
-                    className={inputCls}
                     value={state.hero[field]}
-                    onChange={(e) =>
+                    onChange={(next) =>
                       onChange((s) => ({
                         ...s,
                         hero: {
                           ...s.hero,
-                          [field]: Math.max(min, Math.min(max, Number(e.target.value) || min)),
+                          [field]: next,
                         },
                       }))
                     }
@@ -231,7 +243,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               {(
                 [
                   ['strength', 'Dados Força'],
@@ -299,51 +311,48 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 onChange((s) => ({ ...s, hero: { ...s.hero, abilityEffect: next } }))
               }
             />
-            <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#b59264]/50">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-[#b59264]/50">
               <div>
                 <label className={labelCls}>Descanso (+Vida)</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Descanso (+Vida)"
                   min={0}
                   max={9}
-                  className={inputCls}
                   value={state.hero.restHealth}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      hero: { ...s.hero, restHealth: Number(e.target.value) || 0 },
+                      hero: { ...s.hero, restHealth: next },
                     }))
                   }
                 />
               </div>
               <div>
                 <label className={labelCls}>Descanso (+Foco)</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Descanso (+Foco)"
                   min={0}
                   max={9}
-                  className={inputCls}
                   value={state.hero.restFocus}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      hero: { ...s.hero, restFocus: Number(e.target.value) || 0 },
+                      hero: { ...s.hero, restFocus: next },
                     }))
                   }
                 />
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className={labelCls}>Ajuste Dado (-Foco)</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Ajuste Dado (-Foco)"
                   min={1}
                   max={5}
-                  className={inputCls}
                   value={state.hero.adjustFocusCost}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      hero: { ...s.hero, adjustFocusCost: Number(e.target.value) || 1 },
+                      hero: { ...s.hero, adjustFocusCost: next },
                     }))
                   }
                 />
@@ -356,7 +365,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             icon={<Swords className="w-4 h-4" />}
           >
             <div className="space-y-3 pb-3 border-b border-[#b59264]/50">
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className={labelCls}>Mão 1 — Nome</label>
                   <input
@@ -397,7 +406,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             </div>
 
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className={labelCls}>Mão 2 — Nome</label>
                   <input
@@ -465,21 +474,20 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 }
               />
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <label className={labelCls}>Vida Máx (5–10)</label>
-                <input
-                  type="number"
-                  min={5}
+                <label className={labelCls}>Vida Máx (1–10)</label>
+                <NumberStepper
+                  ariaLabel="Vida Máxima do Chefe"
+                  min={1}
                   max={10}
-                  className={inputCls}
                   value={state.boss.health}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
                       boss: {
                         ...s.boss,
-                        health: Math.max(5, Math.min(10, Number(e.target.value) || 8)),
+                        health: next,
                       },
                     }))
                   }
@@ -487,32 +495,30 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
               <div>
                 <label className={labelCls}>Velocidade</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Velocidade do Chefe"
                   min={1}
                   max={8}
-                  className={inputCls}
                   value={state.boss.speed}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      boss: { ...s.boss, speed: Number(e.target.value) || 1 },
+                      boss: { ...s.boss, speed: next },
                     }))
                   }
                 />
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className={labelCls}>Defesa</label>
-                <input
-                  type="number"
-                  min={2}
+                <NumberStepper
+                  ariaLabel="Defesa do Chefe"
+                  min={1}
                   max={12}
-                  className={inputCls}
                   value={state.boss.defense}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      boss: { ...s.boss, defense: Number(e.target.value) || 6 },
+                      boss: { ...s.boss, defense: next },
                     }))
                   }
                 />
@@ -520,32 +526,16 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             </div>
 
             <div>
-              <label className={labelCls}>Espaços com Selo de Altar (clique para marcar)</label>
-              <div className="flex flex-wrap gap-1.5">
-                {Array.from({ length: Math.max(1, state.boss.health - 1) }, (_, i) => i + 1).map(
-                  (n) => {
+              <label className={labelCls}>Espaços com Selo de Altar (toque para marcar)</label>
+              {state.boss.health <= 1 ? (
+                <p className="text-xs italic text-[#6e4b25]">
+                  Aumente a vida máxima para 2 ou mais para marcar selos de altar.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {Array.from({ length: state.boss.health - 1 }, (_, i) => i + 1).map((n) => {
                     const active = state.boss.altarSpaces.includes(n);
-                    const handleCustomSetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onChange((s) => ({
-          ...s,
-          loot: {
-            ...s.loot,
-            setAnimal: 'custom',
-            customSetImage: reader.result as string,
-          },
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
-
-  return (
+                    return (
                       <button
                         key={n}
                         type="button"
@@ -560,7 +550,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                             },
                           }))
                         }
-                        className={`w-8 h-8 rounded font-fantasy font-bold text-xs border-2 cursor-pointer transition-colors ${
+                        className={`w-10 h-10 sm:w-8 sm:h-8 rounded font-fantasy font-bold text-xs border-2 cursor-pointer transition-colors touch-manipulation ${
                           active
                             ? 'bg-[#8f201b] text-[#fdebc8] border-[#d69f42]'
                             : 'bg-[#f8efe0] text-[#3a2210] border-[#9e794c] hover:border-[#6e491e]'
@@ -569,9 +559,9 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                         {n}
                       </button>
                     );
-                  }
-                )}
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           </AccordionSection>
 
@@ -679,11 +669,11 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   key={sp.id}
                   className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-fantasy text-xs font-bold text-[#6e1c16]">
                       {sp.label}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <select
                         value={sp.tone}
                         onChange={(e) =>
@@ -696,17 +686,17 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                             return { ...s, boss: { ...s.boss, heroSpaces: next } };
                           })
                         }
-                        className="px-2 py-0.5 rounded bg-[#f8efe0] border border-[#9e794c] text-xs font-semibold text-[#2b180b]"
+                        className="px-2.5 py-1.5 sm:py-0.5 rounded bg-[#f8efe0] border border-[#9e794c] text-sm sm:text-xs font-semibold text-[#2b180b]"
                       >
                         <option value="neutral">Caixa Cinza</option>
                         <option value="danger">Caixa Vermelha</option>
                       </select>
                       {idx >= 1 && idx <= 4 && (
-                        <label className="inline-flex items-center gap-1 text-xs font-bold text-[#3d2311] cursor-pointer">
+                        <label className="inline-flex items-center gap-1.5 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                           <input
                             type="radio"
                             name="bossEntrance"
-                            className="accent-[#8f211c]"
+                            className="w-4 h-4 accent-[#8f211c]"
                             checked={sp.isEntrance}
                             onChange={() =>
                               onChange((s) => ({
@@ -762,21 +752,20 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 }
               />
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <label className={labelCls}>Vida Máx (4–9)</label>
-                <input
-                  type="number"
-                  min={4}
-                  max={9}
-                  className={inputCls}
+                <label className={labelCls}>Vida Máx (1–10)</label>
+                <NumberStepper
+                  ariaLabel="Vida Máxima do Minion"
+                  min={1}
+                  max={10}
                   value={state.minion.health}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
                       minion: {
                         ...s.minion,
-                        health: Math.max(4, Math.min(9, Number(e.target.value) || 6)),
+                        health: next,
                       },
                     }))
                   }
@@ -784,32 +773,30 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
               <div>
                 <label className={labelCls}>Velocidade</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Velocidade do Minion"
                   min={1}
                   max={8}
-                  className={inputCls}
                   value={state.minion.speed}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      minion: { ...s.minion, speed: Number(e.target.value) || 1 },
+                      minion: { ...s.minion, speed: next },
                     }))
                   }
                 />
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className={labelCls}>Defesa</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Defesa do Minion"
                   min={1}
                   max={10}
-                  className={inputCls}
                   value={state.minion.defense}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      minion: { ...s.minion, defense: Number(e.target.value) || 4 },
+                      minion: { ...s.minion, defense: next },
                     }))
                   }
                 />
@@ -881,32 +868,30 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Velocidade</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Velocidade do Goblin"
                   min={1}
                   max={8}
-                  className={inputCls}
                   value={state.goblin.speed}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      goblin: { ...s.goblin, speed: Number(e.target.value) || 1 },
+                      goblin: { ...s.goblin, speed: next },
                     }))
                   }
                 />
               </div>
               <div>
-                <label className={labelCls}>Defesa (abate em 1 golpe)</label>
-                <input
-                  type="number"
+                <label className={labelCls}>Defesa (1 golpe)</label>
+                <NumberStepper
+                  ariaLabel="Defesa do Goblin"
                   min={1}
                   max={10}
-                  className={inputCls}
                   value={state.goblin.defense}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      goblin: { ...s.goblin, defense: Number(e.target.value) || 4 },
+                      goblin: { ...s.goblin, defense: next },
                     }))
                   }
                 />
@@ -965,7 +950,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             icon={<Shield className="w-4 h-4" />}
             defaultOpen
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Nome do Item</label>
                 <input
@@ -995,7 +980,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <div>
                 <label className={labelCls}>Tipo de Efeito Principal</label>
                 <select
@@ -1047,7 +1032,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             />
 
             <div className="pt-2 border-t border-[#b59264]/50 space-y-2.5">
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
+              <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                 <input
                   type="checkbox"
                   checked={state.loot.hasSecondary}
@@ -1057,14 +1042,14 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       loot: { ...s.loot, hasSecondary: e.target.checked },
                     }))
                   }
-                  className="accent-[#8f211c]"
+                  className="w-4 h-4 accent-[#8f211c]"
                 />
                 Adicionar Segunda Caixa de Efeito
               </label>
 
               {state.loot.hasSecondary && (
                 <>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className={labelCls}>Formato</label>
                       <select
@@ -1123,7 +1108,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             subtitle="Use um dos 4 conjuntos oficiais ou crie o seu com imagem e bônus próprios"
             icon={<Crown className="w-4 h-4" />}
           >
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#7a1e18] cursor-pointer">
+            <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#7a1e18] cursor-pointer touch-manipulation">
               <input
                 type="checkbox"
                 checked={state.loot.isLegendary}
@@ -1133,14 +1118,14 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                     loot: { ...s.loot, isLegendary: e.target.checked },
                   }))
                 }
-                className="accent-[#8f211c]"
+                className="w-4 h-4 accent-[#8f211c]"
               />
               Ativar Barra de Conjunto Lendário
             </label>
 
             {state.loot.isLegendary && (
               <div className="space-y-3 pt-1">
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className={labelCls}>Emblema do Conjunto</label>
                     <select
@@ -1191,7 +1176,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
 
                 {/* Custom Legendary Set Image Upload & Shield Options */}
                 <div className="p-2.5 rounded-md bg-[#efe0be] border border-[#a98456] space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="font-fantasy text-xs font-bold text-[#5c1d18]">
                       Imagem Personalizada do Conjunto
                     </span>
@@ -1234,8 +1219,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
 
                   {state.loot.setAnimal === 'custom' && (
                     <div className="space-y-2 pt-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3d2311] cursor-pointer">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                           <input
                             type="checkbox"
                             checked={state.loot.customSetUseShieldFrame}
@@ -1248,7 +1233,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                                 },
                               }))
                             }
-                            className="accent-[#8f211c]"
+                            className="w-4 h-4 accent-[#8f211c]"
                           />
                           Moldura de estandarte
                         </label>
@@ -1267,7 +1252,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                                   },
                                 }))
                               }
-                              className="w-7 h-6 rounded bg-transparent border border-[#8c673b] cursor-pointer"
+                              className="w-9 h-8 sm:w-7 sm:h-6 rounded bg-transparent border border-[#8c673b] cursor-pointer"
                             />
                           </div>
                         )}
@@ -1291,7 +1276,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                               },
                             }))
                           }
-                          className="w-full accent-[#8f211c]"
+                          className="guild-range w-full accent-[#8f211c]"
                         />
                       </div>
                     </div>
@@ -1344,8 +1329,8 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
-              <div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="col-span-2 sm:col-span-1">
                 <label className={labelCls}>Perícia</label>
                 <select
                   className={inputCls}
@@ -1366,32 +1351,30 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
               </div>
               <div>
                 <label className={labelCls}>Alvo do Dado</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Alvo do Dado da Magia"
                   min={2}
                   max={12}
-                  className={inputCls}
                   value={state.spell.targetNumber}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      spell: { ...s.spell, targetNumber: Number(e.target.value) || 5 },
+                      spell: { ...s.spell, targetNumber: next },
                     }))
                   }
                 />
               </div>
               <div>
                 <label className={labelCls}>Custo de Foco</label>
-                <input
-                  type="number"
+                <NumberStepper
+                  ariaLabel="Custo de Foco da Magia"
                   min={0}
                   max={9}
-                  className={inputCls}
                   value={state.spell.focusCost}
-                  onChange={(e) =>
+                  onChange={(next) =>
                     onChange((s) => ({
                       ...s,
-                      spell: { ...s.spell, focusCost: Number(e.target.value) || 0 },
+                      spell: { ...s.spell, focusCost: next },
                     }))
                   }
                 />
@@ -1440,7 +1423,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             />
 
             <div className="pt-2 border-t border-[#b59264]/50 space-y-2.5">
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
+              <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                 <input
                   type="checkbox"
                   checked={state.spell.hasFailure}
@@ -1450,7 +1433,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       spell: { ...s.spell, hasFailure: e.target.checked },
                     }))
                   }
-                  className="accent-[#8f211c]"
+                  className="w-4 h-4 accent-[#8f211c]"
                 />
                 Possui Penalidade em caso de Falha (✗)
               </label>
@@ -1501,7 +1484,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             icon={<DoorOpen className="w-4 h-4" />}
             defaultOpen
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Tipo de Sala</label>
                 <select
@@ -1532,7 +1515,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
             </div>
 
             <div className="flex flex-wrap gap-4">
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
+              <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                 <input
                   type="checkbox"
                   checked={state.room.showName}
@@ -1542,11 +1525,11 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       room: { ...s.room, showName: e.target.checked },
                     }))
                   }
-                  className="accent-[#8f211c]"
+                  className="w-4 h-4 accent-[#8f211c]"
                 />
                 Exibir Nome na Carta
               </label>
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
+              <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                 <input
                   type="checkbox"
                   checked={state.room.hasAltar}
@@ -1556,7 +1539,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                       room: { ...s.room, hasAltar: e.target.checked },
                     }))
                   }
-                  className="accent-[#8f211c]"
+                  className="w-4 h-4 accent-[#8f211c]"
                 />
                 Selo de Altar (Ato 2)
               </label>
@@ -1564,7 +1547,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
 
             <div>
               <label className={labelCls}>Saídas / Corredores Abertos</label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(
                   [
                     ['top', 'Cima'],
@@ -1574,27 +1557,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   ] as const
                 ).map(([side, lbl]) => {
                   const open = state.room.exits[side];
-                  const handleCustomSetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onChange((s) => ({
-          ...s,
-          loot: {
-            ...s.loot,
-            setAnimal: 'custom',
-            customSetImage: reader.result as string,
-          },
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
-
-  return (
+                  return (
                     <button
                       key={side}
                       type="button"
@@ -1607,7 +1570,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                           },
                         }))
                       }
-                      className={`py-1.5 rounded text-xs font-bold border-2 cursor-pointer transition-colors ${
+                      className={`py-2.5 sm:py-1.5 rounded text-xs font-bold border-2 cursor-pointer transition-colors touch-manipulation ${
                         open
                           ? 'bg-[#2a5934] text-[#f4f0dc] border-[#1b3d22]'
                           : 'bg-[#e6d2ab] text-[#5e4326] border-[#9e7a4c]'
@@ -1632,7 +1595,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   <div className="font-fantasy text-xs font-bold text-[#8a1c17]">
                     Lado Esquerdo — Armadilha (!)
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className={labelCls}>Perícia</label>
                       <select
@@ -1654,16 +1617,15 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                     </div>
                     <div>
                       <label className={labelCls}>Alvo do Dado</label>
-                      <input
-                        type="number"
+                      <NumberStepper
+                        ariaLabel="Alvo do Dado da Armadilha"
                         min={2}
                         max={12}
-                        className={inputCls}
                         value={state.room.trapTarget}
-                        onChange={(e) =>
+                        onChange={(next) =>
                           onChange((s) => ({
                             ...s,
-                            room: { ...s.room, trapTarget: Number(e.target.value) || 6 },
+                            room: { ...s.room, trapTarget: next },
                           }))
                         }
                       />
@@ -1682,7 +1644,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   <div className="font-fantasy text-xs font-bold text-[#1d4c6b]">
                     Lado Direito — Desarmar Armadilha
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className={labelCls}>Perícia</label>
                       <select
@@ -1704,16 +1666,15 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                     </div>
                     <div>
                       <label className={labelCls}>Alvo do Dado</label>
-                      <input
-                        type="number"
+                      <NumberStepper
+                        ariaLabel="Alvo do Dado para Desarmar"
                         min={2}
                         max={12}
-                        className={inputCls}
                         value={state.room.disarmTarget}
-                        onChange={(e) =>
+                        onChange={(next) =>
                           onChange((s) => ({
                             ...s,
-                            room: { ...s.room, disarmTarget: Number(e.target.value) || 5 },
+                            room: { ...s.room, disarmTarget: next },
                           }))
                         }
                       />
@@ -1732,7 +1693,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
 
             {state.room.roomKind === 'action' && (
               <div className="space-y-3">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
                     <label className={labelCls}>Ação</label>
                     <select
@@ -1771,16 +1732,15 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   </div>
                   <div>
                     <label className={labelCls}>Alvo</label>
-                    <input
-                      type="number"
+                    <NumberStepper
+                      ariaLabel="Alvo da Ação da Sala"
                       min={2}
                       max={12}
-                      className={inputCls}
                       value={state.room.actionTarget}
-                      onChange={(e) =>
+                      onChange={(next) =>
                         onChange((s) => ({
                           ...s,
-                          room: { ...s.room, actionTarget: Number(e.target.value) || 7 },
+                          room: { ...s.room, actionTarget: next },
                         }))
                       }
                     />
@@ -1795,7 +1755,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                   }
                 />
 
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3d2311] cursor-pointer">
+                <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
                   <input
                     type="checkbox"
                     checked={state.room.actionHasFailure}
@@ -1805,7 +1765,7 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                         room: { ...s.room, actionHasFailure: e.target.checked },
                       }))
                     }
-                    className="accent-[#8f211c]"
+                    className="w-4 h-4 accent-[#8f211c]"
                   />
                   Possui Penalidade em Falha (✗)
                 </label>

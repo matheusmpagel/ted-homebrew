@@ -72,7 +72,11 @@ export const MinionCard: React.FC<Props> = ({ data, art }) => {
             >
               {isMax ? (
                 <div className="relative flex items-center justify-center">
-                  <svg width="68" height="62" viewBox="0 0 72 66">
+                  <svg
+                    width={data.health >= 9 ? 54 : 68}
+                    height={data.health >= 9 ? 48 : 62}
+                    viewBox="0 0 72 66"
+                  >
                     <path
                       d="M36 62 L10 34 C2 25 4 10 16 6 C24 3 32 9 36 16 C40 9 48 3 56 6 C68 10 70 25 62 34 Z"
                       fill="#191614"
@@ -80,10 +84,20 @@ export const MinionCard: React.FC<Props> = ({ data, art }) => {
                       strokeWidth="3"
                     />
                   </svg>
-                  <span className="ted-num-white text-[34px] absolute">{num}</span>
+                  <span
+                    className={`ted-num-white absolute ${
+                      data.health >= 9 ? 'text-[26px]' : 'text-[34px]'
+                    }`}
+                  >
+                    {num}
+                  </span>
                 </div>
               ) : (
-                <span className="ted-num text-[38px] text-[#110e0b] drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+                <span
+                  className={`ted-num text-[#110e0b] drop-shadow-[0_1px_0_rgba(255,255,255,0.45)] ${
+                    data.health >= 9 ? 'text-[30px]' : 'text-[38px]'
+                  }`}
+                >
                   {num}
                 </span>
               )}

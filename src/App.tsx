@@ -15,6 +15,9 @@ import {
   Swords,
   Sparkles,
   DoorOpen,
+  Pin,
+  PinOff,
+  Eye,
 } from 'lucide-react';
 import { CardState, CardType } from './types/cards';
 import { createInitialCardState } from './data/presets';
@@ -39,7 +42,10 @@ const CARD_TYPE_TABS: {
 
 /** Medieval crossed swords & shield guild crest */
 const GuildCrestSvg: React.FC = () => (
-  <svg width="42" height="42" viewBox="0 0 48 48" className="shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+  <svg
+    viewBox="0 0 48 48"
+    className="w-8 h-8 sm:w-[42px] sm:h-[42px] shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
+  >
     {/* Crossed Swords behind shield */}
     <g stroke="#291708" strokeWidth="1.5" strokeLinejoin="round">
       <path d="M8 6 L13 5 L38 30 L34 34 L9 9 Z" fill="#cfd6de" />
@@ -125,20 +131,31 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [exporting, setExporting] = useState<'png' | 'jpg' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [mobilePinned, setMobilePinned] = useState(false);
+  const [previewOutOfView, setPreviewOutOfView] = useState(false);
 
+  const previewSectionRef = useRef<HTMLElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const exportNodeRef = useRef<HTMLDivElement>(null);
-  const [previewScale, setPreviewScale] = useState(0.65);
+  const [previewScale, setPreviewScale] = useState(0.5);
 
   const dims = CARD_DIMENSIONS[state.type];
 
-  // Auto-fit card preview smoothly into right pane
+  // Auto-fit card preview smoothly into preview container (mobile + desktop)
   useEffect(() => {
     const el = previewContainerRef.current;
     if (!el) return;
     const recalc = () => {
-      const availW = Math.max(240, el.clientWidth - 36);
-      const maxH = Math.max(320, window.innerHeight - 270);
+      const styles = window.getComputedStyle(el);
+      const padX =
+        (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+      const availW = Math.max(160, el.clientWidth - padX - 4);
+      const isDesktop = window.innerWidth >= 1024;
+      const maxH = isDesktop
+        ? Math.max(320, window.innerHeight - 270)
+        : mobilePinned
+        ? Math.max(150, Math.min(230, window.innerHeight * 0.28))
+        : Math.max(220, Math.min(460, window.innerHeight * 0.56));
       const s = Math.min(availW / dims.width, maxH / dims.height, 1);
       setPreviewScale(s);
     };
@@ -150,7 +167,21 @@ export default function App() {
       ro.disconnect();
       window.removeEventListener('resize', recalc);
     };
-  }, [dims.width, dims.height]);
+  }, [dims.width, dims.height, mobilePinned]);
+
+  // Track when mobile preview is scrolled out of view to show quick "Ver Carta" button
+  useEffect(() => {
+    const target = previewSectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setPreviewOutOfView(!entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, []);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -238,68 +269,76 @@ export default function App() {
     <div className="min-h-screen flex flex-col">
       {/* Medieval Carved Oak Tavern Header Beam */}
       <header className="guild-beam sticky top-0 z-40">
-        <div className="max-w-[1520px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <GuildCrestSvg />
             <div className="min-w-0">
-              <h1 className="font-fantasy text-base sm:text-xl font-black tracking-wider text-[#f7e2b2] drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] truncate">
-                TINY EPIC DUNGEONS{' '}
-                <span className="text-[#e0a243] font-bold">— Forja da Guilda</span>
+              <h1 className="font-fantasy text-sm sm:text-xl font-black tracking-wider text-[#f7e2b2] drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)] truncate">
+                TINY EPIC DUNGEONS
+                <span className="hidden sm:inline text-[#e0a243] font-bold">
+                  {' '}
+                  — Forja da Guilda
+                </span>
               </h1>
-              <p className="text-xs italic text-[#cbb084] hidden sm:block">
-                Quadro de criação de cartas Homebrew com a iconografia oficial do jogo
+              <p className="text-[11px] sm:text-xs italic text-[#cbb084] truncate">
+                <span className="sm:hidden">Forja da Guilda • Homebrew</span>
+                <span className="hidden sm:inline">
+                  Quadro de criação de cartas Homebrew com a iconografia oficial do jogo
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="btn-tavern-leather inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer"
+              aria-label="Grimório de Ícones"
+              className="btn-tavern-leather inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer touch-manipulation"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#e6b355]" />
+              <BookOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#e6b355]" />
               <span className="hidden sm:inline">Grimório de Ícones</span>
             </button>
             <button
               type="button"
               onClick={() => handleExportImage('png')}
               disabled={exporting !== null}
-              className="btn-forged-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-md font-fantasy text-xs font-black tracking-wide transition-all disabled:opacity-60 cursor-pointer"
+              className="btn-forged-gold inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-md font-fantasy text-xs font-black tracking-wide transition-all disabled:opacity-60 cursor-pointer touch-manipulation"
             >
               {exporting === 'png' ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" />
               ) : (
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               )}
-              Baixar PNG
+              <span className="sm:hidden">PNG</span>
+              <span className="hidden sm:inline">Baixar PNG</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Guild Notice Board Split Layout */}
-      <main className="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
         {/* LEFT COLUMN: Pinned Parchment Notices on the Guild Board */}
-        <section className="lg:col-span-5 xl:col-span-5 space-y-4 order-2 lg:order-1 pb-12">
+        <section className="lg:col-span-5 xl:col-span-5 space-y-3.5 sm:space-y-4 order-2 lg:order-1 pb-16 lg:pb-12">
           {/* Reset Scroll Button */}
           <button
             type="button"
             onClick={handleReset}
-            className="btn-tavern-leather w-full py-2.5 px-4 rounded-md font-fantasy text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="btn-tavern-leather w-full py-3 sm:py-2.5 px-4 rounded-md font-fantasy text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#e6b355]" />
             Restaurar Pergaminho Padrão
           </button>
 
           {/* Pinned Quest Board: Card Type Selector */}
-          <div className="guild-parchment relative rounded-lg px-5 py-4 space-y-3">
-            <span className="brass-pin absolute top-2.5 left-2.5" />
-            <span className="brass-pin absolute top-2.5 right-2.5" />
-            <span className="brass-pin absolute bottom-2.5 left-2.5" />
-            <span className="brass-pin absolute bottom-2.5 right-2.5" />
+          <div className="guild-parchment relative rounded-lg px-3.5 sm:px-5 py-4 space-y-3">
+            <span className="brass-pin absolute top-2 left-2 sm:top-2.5 sm:left-2.5" />
+            <span className="brass-pin absolute top-2 right-2 sm:top-2.5 sm:right-2.5" />
+            <span className="brass-pin absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5" />
+            <span className="brass-pin absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5" />
 
-            <div className="flex items-center justify-between border-b border-[#9e7747]/60 pb-2 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9e7747]/60 pb-2 px-1">
               <span className="font-fantasy text-xs font-black uppercase tracking-widest text-[#5c1d18] flex items-center gap-1.5">
                 <Swords className="w-3.5 h-3.5 text-[#8c201b]" />
                 Escolha o Tipo de Carta
@@ -309,7 +348,7 @@ export default function App() {
               </span>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 gap-2">
               {CARD_TYPE_TABS.map((tab) => {
                 const active = state.type === tab.id;
                 return (
@@ -317,7 +356,7 @@ export default function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => setState((s) => ({ ...s, type: tab.id }))}
-                    className={`px-2.5 py-2 rounded-md border-2 text-left transition-all cursor-pointer ${
+                    className={`px-2.5 py-2.5 sm:py-2 rounded-md border-2 text-left transition-all cursor-pointer touch-manipulation ${
                       active
                         ? 'bg-[#8b1e1a] border-[#d69f42] text-[#fdf1d4] shadow-md -translate-y-[1px]'
                         : 'bg-[#f7ecd6] border-[#a88354] text-[#2e1a0c] hover:bg-[#efe0be] hover:border-[#785227]'
@@ -327,10 +366,10 @@ export default function App() {
                       <span className={active ? 'text-[#f2c86e]' : 'text-[#85461b]'}>
                         {tab.icon}
                       </span>
-                      {tab.short}
+                      <span className="truncate">{tab.short}</span>
                     </div>
                     <div
-                      className={`text-[11px] italic leading-tight mt-0.5 ${
+                      className={`text-[11px] italic leading-tight mt-0.5 truncate ${
                         active ? 'text-[#ebd2a4]' : 'text-[#6c4c2a]'
                       }`}
                     >
@@ -346,19 +385,19 @@ export default function App() {
           <CardForms state={state} onChange={setState} />
 
           {/* Bottom Guild Archive (JSON Import / Export) */}
-          <div className="guild-parchment relative rounded-lg p-3.5 flex flex-wrap gap-2.5">
+          <div className="guild-parchment relative rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <span className="brass-pin absolute top-2 left-2" />
             <span className="brass-pin absolute top-2 right-2" />
             <button
               type="button"
               onClick={handleExportJson}
-              className="btn-tavern-leather flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer"
+              className="btn-tavern-leather inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer touch-manipulation"
             >
-              <FileDown className="w-3.5 h-3.5 text-[#e8b85c]" />
+              <FileDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#e8b85c]" />
               Salvar Projeto (JSON)
             </button>
-            <label className="btn-tavern-leather flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer">
-              <FileUp className="w-3.5 h-3.5 text-[#a4d68c]" />
+            <label className="btn-tavern-leather inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3 rounded-md font-fantasy text-xs font-bold tracking-wide transition-all cursor-pointer touch-manipulation">
+              <FileUp className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#a4d68c]" />
               Abrir Projeto (JSON)
               <input
                 type="file"
@@ -371,29 +410,69 @@ export default function App() {
         </section>
 
         {/* RIGHT COLUMN: Sticky Framed Guild Display Easel + Wax Seal Export Buttons */}
-        <section className="lg:col-span-7 xl:col-span-7 lg:sticky lg:top-[82px] order-1 lg:order-2 flex flex-col items-center gap-4">
+        <section
+          ref={previewSectionRef}
+          className={`lg:col-span-7 xl:col-span-7 order-1 lg:order-2 flex flex-col items-center gap-3 sm:gap-4 ${
+            mobilePinned ? 'sticky top-[60px] z-30 lg:top-[82px]' : 'lg:sticky lg:top-[82px]'
+          }`}
+        >
           <div
             ref={previewContainerRef}
-            className="guild-display-frame relative w-full rounded-xl p-5 sm:p-7 flex flex-col items-center justify-center min-h-[400px]"
+            className={`guild-display-frame relative w-full rounded-xl flex flex-col items-center justify-center ${
+              mobilePinned
+                ? 'p-2.5 sm:p-4 lg:p-7 min-h-0 lg:min-h-[400px]'
+                : 'p-3 sm:p-5 lg:p-7 min-h-0 lg:min-h-[400px]'
+            }`}
           >
             <BrassCorner pos="tl" />
             <BrassCorner pos="tr" />
             <BrassCorner pos="bl" />
             <BrassCorner pos="br" />
 
-            <div className="w-full flex items-center justify-between mb-4 px-2 border-b border-[#8a622e]/40 pb-2">
-              <span className="font-fantasy text-xs font-bold tracking-wider text-[#e8c682] flex items-center gap-2">
-                <ScrollText className="w-4 h-4 text-[#d69c3e]" />
-                Mesa de Criação — <span className="text-[#fdf0cf]">{dims.label}</span>
+            <div className="w-full flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2.5 sm:mb-4 px-1.5 sm:px-2 border-b border-[#8a622e]/40 pb-2">
+              <span className="font-fantasy text-[11px] sm:text-xs font-bold tracking-wider text-[#e8c682] flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <ScrollText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d69c3e] shrink-0" />
+                <span className="truncate">
+                  <span className="hidden sm:inline">Mesa de Criação — </span>
+                  <span className="text-[#fdf0cf]">{dims.label}</span>
+                </span>
               </span>
-              <span className="text-xs italic text-[#b89b6e]">
-                Escala {Math.round(previewScale * 100)}% • Forja {dims.width * 2}×{dims.height * 2}px
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] sm:text-xs italic text-[#b89b6e]">
+                  {Math.round(previewScale * 100)}%
+                  <span className="hidden sm:inline">
+                    {' '}
+                    • Forja {dims.width * 2}×{dims.height * 2}px
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobilePinned((p) => !p)}
+                  className={`lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-fantasy font-bold transition-colors cursor-pointer touch-manipulation ${
+                    mobilePinned
+                      ? 'bg-[#8b1e1a] border-[#d69f42] text-[#fdf1d4]'
+                      : 'bg-[#2e1b0e] border-[#8c6332] text-[#e8c682]'
+                  }`}
+                  title={mobilePinned ? 'Desafixar prévia' : 'Fixar prévia no topo'}
+                >
+                  {mobilePinned ? (
+                    <>
+                      <PinOff className="w-3 h-3" />
+                      Soltar
+                    </>
+                  ) : (
+                    <>
+                      <Pin className="w-3 h-3" />
+                      Fixar
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Scaled Preview Stage */}
             <div
-              className="relative flex items-center justify-center overflow-visible drop-shadow-[0_14px_28px_rgba(0,0,0,0.8)]"
+              className="relative flex items-center justify-center overflow-hidden rounded-[8px] drop-shadow-[0_14px_28px_rgba(0,0,0,0.8)]"
               style={{
                 width: Math.round(dims.width * previewScale),
                 height: Math.round(dims.height * previewScale),
@@ -418,43 +497,60 @@ export default function App() {
             </div>
           </div>
 
-          {/* Forged Crimson & Gold Export Action Bar */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Forged Crimson & Gold Export Action Bar (hidden while compact-pinned on mobile) */}
+          <div
+            className={`w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 ${
+              mobilePinned ? 'hidden lg:grid' : 'grid'
+            }`}
+          >
             <button
               type="button"
               onClick={() => handleExportImage('png')}
               disabled={exporting !== null}
-              className="btn-wax-crimson py-3.5 px-5 rounded-lg font-fantasy font-bold text-sm tracking-wider flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 cursor-pointer"
+              className="btn-wax-crimson py-3 sm:py-3.5 px-4 sm:px-5 rounded-lg font-fantasy font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer touch-manipulation"
             >
               {exporting === 'png' ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
               ) : (
-                <Download className="w-4 h-4 text-[#f2c86e]" />
+                <Download className="w-4 h-4 text-[#f2c86e] shrink-0" />
               )}
-              Salvar Carta como PNG (Alta Resolução)
+              <span>Salvar Carta como PNG (Alta Resolução)</span>
             </button>
             <button
               type="button"
               onClick={() => handleExportImage('jpg')}
               disabled={exporting !== null}
-              className="btn-tavern-leather py-3.5 px-5 rounded-lg font-fantasy font-bold text-sm tracking-wider flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 cursor-pointer"
+              className="btn-tavern-leather py-3 sm:py-3.5 px-4 sm:px-5 rounded-lg font-fantasy font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer touch-manipulation"
             >
               {exporting === 'jpg' ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
               ) : (
-                <Download className="w-4 h-4 text-[#e8b85c]" />
+                <Download className="w-4 h-4 text-[#e8b85c] shrink-0" />
               )}
-              Salvar Carta como JPG
+              <span>Salvar Carta como JPG</span>
             </button>
           </div>
         </section>
       </main>
 
+      {/* Mobile Floating Quick-Jump to Card Preview when scrolled into forms */}
+      {!mobilePinned && previewOutOfView && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="lg:hidden fixed bottom-4 right-4 z-40 btn-wax-crimson inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full font-fantasy text-xs font-bold tracking-wide shadow-2xl cursor-pointer touch-manipulation"
+          aria-label="Voltar para visualização da carta"
+        >
+          <Eye className="w-4 h-4 text-[#f2c86e]" />
+          Ver Carta
+        </button>
+      )}
+
       {/* Wax-Seal Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-[#2b170b] border-2 border-[#d49e48] text-[#fae8c0] font-fantasy text-xs font-bold tracking-wide shadow-2xl">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 sm:max-w-md z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-[#2b170b] border-2 border-[#d49e48] text-[#fae8c0] font-fantasy text-xs font-bold tracking-wide shadow-2xl">
           <CheckCircle2 className="w-4 h-4 text-[#e8b85c] shrink-0" />
-          {toast}
+          <span>{toast}</span>
         </div>
       )}
 

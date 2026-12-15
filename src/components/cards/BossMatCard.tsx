@@ -106,7 +106,9 @@ export const BossMatCard: React.FC<Props> = ({ data, art }) => {
                 isAltar ? 'ted-stone-tab-dark' : 'ted-stone-tab'
               }`}
               style={{
-                width: isMax ? 104 : Math.max(66, Math.floor(680 / hpNumbers.length)),
+                width: isMax
+                  ? 104
+                  : Math.min(78, Math.max(60, Math.floor(656 / Math.max(1, hpNumbers.length - 1)))),
                 height: tall ? 132 : isMax ? 102 : 92,
               }}
             >

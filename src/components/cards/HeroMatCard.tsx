@@ -243,7 +243,13 @@ export const HeroMatCard: React.FC<Props> = ({ data, art }) => {
                   strokeWidth="3.5"
                   paintOrder="stroke"
                   fontFamily="'Russo One', sans-serif"
-                  fontSize={seg.kind.includes('zero') ? 25 : 32}
+                  fontSize={
+                    seg.kind.includes('zero')
+                      ? 25
+                      : seg.num.length >= 2 || totalSlots >= 20
+                      ? 27
+                      : 32
+                  }
                 >
                   {seg.num}
                 </text>
