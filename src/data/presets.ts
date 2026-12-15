@@ -230,6 +230,25 @@ export function createInitialCardState(): CardState {
         t('text', '1', 'red'),
       ],
     },
+    potion: {
+      name: "Witch's Brew",
+      subtitle: '',
+      hasPeril: true,
+      perilTokens: [
+        t('icon', 'target_all_heroes'),
+        t('text', '-1', 'white'),
+        t('glyph', 'hollow_heart'),
+        t('text', '-2', 'white'),
+        t('glyph', 'hollow_bolt'),
+      ],
+      effectTokens: [
+        t('text', '+3', 'red'),
+        t('glyph', 'solid_heart'),
+        t('text', '+5', 'gold'),
+        t('glyph', 'solid_bolt'),
+      ],
+      showExpansionBadge: true,
+    },
     room: {
       name: 'Buzzsaw',
       showName: false,

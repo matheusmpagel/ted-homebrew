@@ -6,6 +6,7 @@ import { MinionCard } from './MinionCard';
 import { GoblinCard } from './GoblinCard';
 import { LootCard } from './LootCard';
 import { SpellCard } from './SpellCard';
+import { PotionCard } from './PotionCard';
 import { RoomCard } from './RoomCard';
 
 export const CARD_DIMENSIONS: Record<CardType, { width: number; height: number; label: string }> = {
@@ -15,6 +16,7 @@ export const CARD_DIMENSIONS: Record<CardType, { width: number; height: number; 
   goblin: { width: 600, height: 600, label: 'Goblin' },
   loot: { width: 600, height: 600, label: 'Loot (Saque / Lendário)' },
   spell: { width: 600, height: 600, label: 'Spell (Magia)' },
+  potion: { width: 600, height: 600, label: 'Potion (Poção / Perigo)' },
   room: { width: 600, height: 600, label: 'Dungeon Room (Sala)' },
 };
 
@@ -32,6 +34,8 @@ export const CardRenderer: React.FC<{ state: CardState }> = ({ state }) => {
       return <LootCard data={state.loot} art={state.art} />;
     case 'spell':
       return <SpellCard data={state.spell} art={state.art} />;
+    case 'potion':
+      return <PotionCard data={state.potion} art={state.art} />;
     case 'room':
       return <RoomCard data={state.room} art={state.art} />;
   }

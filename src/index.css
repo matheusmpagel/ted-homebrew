@@ -248,6 +248,22 @@
     radial-gradient(circle at center, transparent 50%, rgba(22, 36, 48, 0.48) 100%);
 }
 
+.ted-potion-bg {
+  background-color: #6b3570;
+  background-image:
+    radial-gradient(ellipse at 50% 56%, rgba(196, 146, 204, 0.42) 0%, rgba(128, 74, 138, 0.2) 52%, transparent 78%),
+    radial-gradient(ellipse at 20% 24%, rgba(220, 170, 228, 0.24), transparent 52%),
+    radial-gradient(ellipse at 82% 80%, rgba(56, 18, 64, 0.48), transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(42, 14, 48, 0.045) 0px,
+      rgba(42, 14, 48, 0.045) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    radial-gradient(circle at center, transparent 48%, rgba(44, 14, 52, 0.62) 100%);
+}
+
 .ted-stone-tab {
   background: linear-gradient(180deg, #d8c29e 0%, #c1a377 52%, #a68658 100%);
   box-shadow:

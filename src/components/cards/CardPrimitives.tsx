@@ -304,6 +304,70 @@ export const CardGlyph: React.FC<{ glyph: string; size?: number }> = ({
           <path d="M15 27 L15 19 C15 15 18 13 21 13 C24 13 27 15 27 19 L27 27" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" />
         </svg>
       );
+    case 'gain_potion':
+      return (
+        <span className="inline-flex items-center gap-0.5 shrink-0">
+          <span className="ted-num text-black font-black" style={{ fontSize: size * 0.72 }}>+</span>
+          <svg width={size * 0.96} height={size * 0.96} viewBox="0 0 36 36" className="shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+            <polygon
+              points="18,2 34,13 28,33 8,33 2,13"
+              fill="#d580d8"
+              stroke="#1b091e"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="18,5 31,14 26,30 10,30 5,14"
+              fill="none"
+              stroke="#f2c4f5"
+              strokeWidth="1"
+              opacity="0.7"
+            />
+            <g transform="rotate(-22 18 20)">
+              <rect x="15" y="7" width="6" height="4" rx="1" fill="#8b3396" stroke="#1b091e" strokeWidth="1.5" />
+              <rect x="14" y="10" width="8" height="3" rx="1" fill="#b452bf" stroke="#1b091e" strokeWidth="1.4" />
+              <circle cx="18" cy="21" r="8" fill="#8f2799" stroke="#1b091e" strokeWidth="2" />
+              <path d="M11.5 22 A7 7 0 0 0 24.5 22 Z" fill="#5e1369" />
+              <circle cx="15" cy="18" r="1.8" fill="#f7c8fa" opacity="0.85" />
+            </g>
+          </svg>
+        </span>
+      );
+    case 'move_hand':
+      return (
+        <svg width={size * 1.15} height={size} viewBox="0 0 46 40" className="shrink-0 drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)]">
+          {/* Curved green/teal directional move arrow arching right */}
+          <path
+            d="M8 14 C16 4, 28 4, 34 11"
+            fill="none"
+            stroke="#101820"
+            strokeWidth="6.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M8 14 C16 4, 28 4, 34 11"
+            fill="none"
+            stroke="#4cd468"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <polygon
+            points="31,4 42,13 29,16"
+            fill="#4cd468"
+            stroke="#101820"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          {/* Stylized silver-blue gauntlet/hand moving piece */}
+          <path
+            d="M15 24 L15 16 C15 14.5 17.5 14.5 17.5 16 L17.5 21 L19.2 21 L19.2 14 C19.2 12.5 21.8 12.5 21.8 14 L21.8 21 L23.5 21 L23.5 15 C23.5 13.5 26 13.5 26 15 L26 22 L27.6 22 L27.6 18 C27.6 16.5 30 16.5 30 18 L30 27 C30 33 26.2 36.5 21 36.5 C15.8 36.5 12.2 33 11 27.5 L9.5 23 C8.8 21.4 11 20.2 12.2 21.8 L15 24 Z"
+            fill="#8fb4d8"
+            stroke="#111a24"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
     default:
       return null;
   }

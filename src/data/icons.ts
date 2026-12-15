@@ -202,6 +202,20 @@ export const QUICK_PRESETS: QuickTokenPreset[] = [
     ],
   },
   {
+    label: '+3 Vida',
+    tokens: [
+      { kind: 'text', value: '+3', style: 'red' },
+      { kind: 'glyph', value: 'solid_heart' },
+    ],
+  },
+  {
+    label: 'MAX Vida',
+    tokens: [
+      { kind: 'text', value: 'MAX', style: 'red' },
+      { kind: 'glyph', value: 'solid_heart' },
+    ],
+  },
+  {
     label: '-1 Foco',
     tokens: [
       { kind: 'text', value: '-1', style: 'white' },
@@ -233,6 +247,20 @@ export const QUICK_PRESETS: QuickTokenPreset[] = [
     label: '+2 Foco',
     tokens: [
       { kind: 'text', value: '+2', style: 'gold' },
+      { kind: 'glyph', value: 'solid_bolt' },
+    ],
+  },
+  {
+    label: '+5 Foco',
+    tokens: [
+      { kind: 'text', value: '+5', style: 'gold' },
+      { kind: 'glyph', value: 'solid_bolt' },
+    ],
+  },
+  {
+    label: 'MAX Foco',
+    tokens: [
+      { kind: 'text', value: 'MAX', style: 'gold' },
       { kind: 'glyph', value: 'solid_bolt' },
     ],
   },
@@ -326,6 +354,22 @@ export const QUICK_PRESETS: QuickTokenPreset[] = [
   {
     label: 'Goblin Head',
     tokens: [{ kind: 'icon', value: 'entity_goblin' }],
+  },
+  {
+    label: '+Poção',
+    tokens: [{ kind: 'glyph', value: 'gain_potion' }],
+  },
+  {
+    label: 'Mover p/ Entrada',
+    tokens: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'glyph', value: 'move_hand' },
+      { kind: 'glyph', value: 'room_arch' },
+    ],
+  },
+  {
+    label: 'Ação de Inimigo',
+    tokens: [{ kind: 'icon', value: 'enemy_action' }],
   },
   {
     label: 'Separador /',

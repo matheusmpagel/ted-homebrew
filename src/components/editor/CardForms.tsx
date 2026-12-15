@@ -10,15 +10,19 @@ import {
   Upload,
   Trash2,
   RotateCcw,
+  FlaskConical,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   ArtConfig,
   CardState,
+  EffectToken,
   EquipmentSlot,
   LegendarySetType,
   RoomKind,
   SkillType,
 } from '../../types/cards';
+import { makeToken } from '../../data/icons';
 import { AccordionSection } from './AccordionSection';
 import { TokenSequenceEditor } from './TokenSequenceEditor';
 import { NumberStepper } from './NumberStepper';
@@ -45,6 +49,161 @@ const SKILL_CHOICES: { value: SkillType; label: string }[] = [
   { value: 'agility', label: 'Agilidade (Verde)' },
   { value: 'intellect', label: 'Intelecto (Roxo)' },
   { value: 'any', label: 'Qualquer Perícia (?)' },
+];
+
+type TokenSpec = Omit<EffectToken, 'id'>;
+
+const mkTokens = (specs: TokenSpec[]): EffectToken[] =>
+  specs.map((sp) => makeToken(sp.kind, sp.value, sp.style));
+
+const OFFICIAL_PERIL_PRESETS: { label: string; tokens: TokenSpec[] }[] = [
+  {
+    label: 'Todos Heróis -2 Vida',
+    tokens: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'text', value: '-2', style: 'white' },
+      { kind: 'glyph', value: 'hollow_heart' },
+    ],
+  },
+  {
+    label: '+1 Goblin na Sala',
+    tokens: [{ kind: 'icon', value: 'dungeon_add_goblin' }],
+  },
+  {
+    label: 'Ativar Ações Inimigas',
+    tokens: [{ kind: 'icon', value: 'enemy_action' }],
+  },
+  {
+    label: 'Mover Todos p/ Entrada',
+    tokens: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'glyph', value: 'move_hand' },
+      { kind: 'glyph', value: 'room_arch' },
+    ],
+  },
+];
+
+const OFFICIAL_POTION_TEMPLATES: {
+  id: string;
+  label: string;
+  name: string;
+  peril: TokenSpec[];
+  effect: TokenSpec[];
+}[] = [
+  {
+    id: 'witchs_brew',
+    label: "Witch's Brew",
+    name: "Witch's Brew",
+    peril: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'text', value: '-1', style: 'white' },
+      { kind: 'glyph', value: 'hollow_heart' },
+      { kind: 'text', value: '-2', style: 'white' },
+      { kind: 'glyph', value: 'hollow_bolt' },
+    ],
+    effect: [
+      { kind: 'text', value: '+3', style: 'red' },
+      { kind: 'glyph', value: 'solid_heart' },
+      { kind: 'text', value: '+5', style: 'gold' },
+      { kind: 'glyph', value: 'solid_bolt' },
+    ],
+  },
+  {
+    id: 'healing_potion',
+    label: 'Healing Potion',
+    name: 'Healing Potion',
+    peril: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'text', value: '-2', style: 'white' },
+      { kind: 'glyph', value: 'hollow_heart' },
+    ],
+    effect: [
+      { kind: 'text', value: 'MAX', style: 'red' },
+      { kind: 'glyph', value: 'solid_heart' },
+    ],
+  },
+  {
+    id: 'magic_elixir',
+    label: 'Magic Elixir',
+    name: 'Magic Elixir',
+    peril: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'text', value: '-3', style: 'white' },
+      { kind: 'glyph', value: 'hollow_bolt' },
+    ],
+    effect: [
+      { kind: 'text', value: 'MAX', style: 'gold' },
+      { kind: 'glyph', value: 'solid_bolt' },
+    ],
+  },
+  {
+    id: 'bottle_energy',
+    label: "Bottle o' Energy",
+    name: "Bottle o' Energy",
+    peril: [{ kind: 'icon', value: 'enemy_action' }],
+    effect: [
+      { kind: 'text', value: '+', style: 'black' },
+      { kind: 'icon', value: 'attr_speed' },
+      { kind: 'text', value: '+', style: 'black' },
+      { kind: 'icon', value: 'action_any' },
+    ],
+  },
+  {
+    id: 'epic_mug',
+    label: "Epic Mug o' Ale",
+    name: "Epic Mug o' Ale",
+    peril: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'glyph', value: 'move_hand' },
+      { kind: 'glyph', value: 'room_arch' },
+    ],
+    effect: [
+      { kind: 'text', value: '+3', style: 'red' },
+      { kind: 'glyph', value: 'solid_heart' },
+      { kind: 'text', value: '+5', style: 'black' },
+      { kind: 'icon', value: 'attr_defense' },
+    ],
+  },
+  {
+    id: 'haste_draught',
+    label: 'Haste Draught',
+    name: 'Haste Draught',
+    peril: [
+      { kind: 'icon', value: 'target_all_heroes' },
+      { kind: 'glyph', value: 'move_hand' },
+      { kind: 'glyph', value: 'room_arch' },
+    ],
+    effect: [
+      { kind: 'text', value: '+3', style: 'black' },
+      { kind: 'icon', value: 'attr_speed' },
+      { kind: 'icon', value: 'skill_agility' },
+      { kind: 'text', value: '+5', style: 'grey-box' },
+    ],
+  },
+  {
+    id: 'mind_tonic',
+    label: 'Mind Tonic',
+    name: 'Mind Tonic',
+    peril: [{ kind: 'icon', value: 'enemy_action' }],
+    effect: [
+      { kind: 'text', value: '+4', style: 'gold' },
+      { kind: 'glyph', value: 'solid_bolt' },
+      { kind: 'icon', value: 'skill_intellect' },
+      { kind: 'text', value: '+5', style: 'grey-box' },
+    ],
+  },
+  {
+    id: 'strength_philter',
+    label: 'Strength Philter',
+    name: 'Strength Philter',
+    peril: [{ kind: 'icon', value: 'dungeon_add_goblin' }],
+    effect: [
+      { kind: 'text', value: '+3', style: 'black' },
+      { kind: 'icon', value: 'attr_defense' },
+      { kind: 'icon', value: 'skill_strength' },
+      { kind: 'text', value: '+5', style: 'grey-box' },
+    ],
+  },
 ];
 
 const inputCls =
@@ -1472,6 +1631,161 @@ export const CardForms: React.FC<Props> = ({ state, onChange }) => {
                 </>
               )}
             </div>
+          </AccordionSection>
+        </>
+      )}
+
+      {/* ==================== POTION FORM ==================== */}
+      {state.type === 'potion' && (
+        <>
+          <AccordionSection
+            title="Identidade da Poção & Modelos"
+            subtitle="Potions & Perils — ocupa slot de magia (máx. 2 poções)"
+            icon={<FlaskConical className="w-4 h-4" />}
+            defaultOpen
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Nome da Poção</label>
+                <input
+                  className={inputCls}
+                  value={state.potion.name}
+                  onChange={(e) =>
+                    onChange((s) => ({ ...s, potion: { ...s.potion, name: e.target.value } }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Subtítulo / Tradução (Opcional)</label>
+                <input
+                  className={inputCls}
+                  placeholder="ex: (Poção da Bruxa)"
+                  value={state.potion.subtitle}
+                  onChange={(e) =>
+                    onChange((s) => ({
+                      ...s,
+                      potion: { ...s.potion, subtitle: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#3d2311] cursor-pointer touch-manipulation">
+              <input
+                type="checkbox"
+                checked={state.potion.showExpansionBadge}
+                onChange={(e) =>
+                  onChange((s) => ({
+                    ...s,
+                    potion: { ...s.potion, showExpansionBadge: e.target.checked },
+                  }))
+                }
+                className="w-4 h-4 accent-[#8f211c]"
+              />
+              Exibir selo da mini-expansão (P) no topo direito
+            </label>
+
+            <div className="pt-2 border-t border-[#b59264]/50 space-y-1.5">
+              <span className={labelCls}>Carregar Receita Oficial (Referência Rápida)</span>
+              <div className="flex flex-wrap gap-1.5">
+                {OFFICIAL_POTION_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() =>
+                      onChange((s) => ({
+                        ...s,
+                        potion: {
+                          ...s.potion,
+                          name: tpl.name,
+                          hasPeril: true,
+                          perilTokens: mkTokens(tpl.peril),
+                          effectTokens: mkTokens(tpl.effect),
+                        },
+                      }))
+                    }
+                    className="px-2.5 py-1.5 sm:py-1 rounded bg-[#f7edd6] hover:bg-[#ead8b1] border border-[#9e794c] text-xs font-bold text-[#3d1a42] transition-colors cursor-pointer touch-manipulation"
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Risco / Maldição ao Revelar (!)"
+            subtitle="Efeito negativo resolvido imediatamente quando a poção é revelada"
+            icon={<AlertTriangle className="w-4 h-4" />}
+            defaultOpen
+          >
+            <label className="inline-flex items-center gap-2 py-1 text-xs font-bold text-[#5c1a63] cursor-pointer touch-manipulation">
+              <input
+                type="checkbox"
+                checked={state.potion.hasPeril}
+                onChange={(e) =>
+                  onChange((s) => ({
+                    ...s,
+                    potion: { ...s.potion, hasPeril: e.target.checked },
+                  }))
+                }
+                className="w-4 h-4 accent-[#8f211c]"
+              />
+              Ativar Barra de Risco no Topo da Carta
+            </label>
+
+            {state.potion.hasPeril && (
+              <div className="space-y-2.5">
+                <div>
+                  <span className={labelCls}>Atalhos dos 4 Riscos Oficiais do Manual</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {OFFICIAL_PERIL_PRESETS.map((p) => (
+                      <button
+                        key={p.label}
+                        type="button"
+                        onClick={() =>
+                          onChange((s) => ({
+                            ...s,
+                            potion: { ...s.potion, perilTokens: mkTokens(p.tokens) },
+                          }))
+                        }
+                        className="px-2.5 py-2 sm:py-1.5 rounded bg-[#efe0be] hover:bg-[#e4cf9f] border border-[#a98456] text-left text-xs font-bold text-[#3a1740] transition-colors cursor-pointer touch-manipulation"
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <TokenSequenceEditor
+                  label="Ícones do Risco (Barra Roxa Superior)"
+                  tokens={state.potion.perilTokens}
+                  onChange={(next) =>
+                    onChange((s) => ({ ...s, potion: { ...s.potion, perilTokens: next } }))
+                  }
+                />
+              </div>
+            )}
+          </AccordionSection>
+
+          <AccordionSection
+            title="Ação Livre — Tomar a Bebida"
+            subtitle="Benefício imediato no seu turno (uso único — descartada após beber)"
+            icon={<Sparkles className="w-4 h-4" />}
+            defaultOpen
+          >
+            <p className="text-xs italic text-[#54371c] bg-[#efe0be]/80 border border-[#b59264]/60 rounded px-2.5 py-2 leading-relaxed">
+              Como <strong>Ação Livre</strong> no seu turno, o herói bebe a poção para ganhar vida/foco,
+              modificar atributos/perícias até o fim do turno ou obter ações extras, e depois a descarta do jogo.
+            </p>
+            <TokenSequenceEditor
+              label="Efeito ao Beber a Poção (Caixa Cinza Inferior)"
+              tokens={state.potion.effectTokens}
+              onChange={(next) =>
+                onChange((s) => ({ ...s, potion: { ...s.potion, effectTokens: next } }))
+              }
+            />
           </AccordionSection>
         </>
       )}

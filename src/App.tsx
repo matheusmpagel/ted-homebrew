@@ -14,6 +14,7 @@ import {
   Skull,
   Swords,
   Sparkles,
+  FlaskConical,
   DoorOpen,
   Pin,
   PinOff,
@@ -37,6 +38,7 @@ const CARD_TYPE_TABS: {
   { id: 'goblin', short: 'Goblin', tag: 'Inimigo', icon: <Swords className="w-3.5 h-3.5" /> },
   { id: 'loot', short: 'Saque', tag: 'Loot / Set', icon: <ScrollText className="w-3.5 h-3.5" /> },
   { id: 'spell', short: 'Magia', tag: 'Spell', icon: <Sparkles className="w-3.5 h-3.5" /> },
+  { id: 'potion', short: 'Poção', tag: 'Potion', icon: <FlaskConical className="w-3.5 h-3.5" /> },
   { id: 'room', short: 'Sala', tag: 'Masmorra', icon: <DoorOpen className="w-3.5 h-3.5" /> },
 ];
 
@@ -121,6 +123,8 @@ function getActiveCardTitle(state: CardState): string {
       return state.loot.name || 'loot';
     case 'spell':
       return state.spell.name || 'spell';
+    case 'potion':
+      return state.potion.name || 'potion';
     case 'room':
       return state.room.name || 'room';
   }
@@ -252,7 +256,13 @@ export default function App() {
       try {
         const parsed = JSON.parse(String(reader.result));
         if (parsed && parsed.type && parsed.art) {
-          setState(parsed);
+          const defaults = createInitialCardState();
+          setState({
+            ...defaults,
+            ...parsed,
+            art: { ...defaults.art, ...parsed.art },
+            potion: parsed.potion ? { ...defaults.potion, ...parsed.potion } : defaults.potion,
+          });
           showToast('Crônica JSON carregada na mesa!');
         } else {
           showToast('Pergaminho JSON inválido.');

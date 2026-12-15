@@ -5,6 +5,7 @@ export type CardType =
   | 'goblin'
   | 'loot'
   | 'spell'
+  | 'potion'
   | 'room';
 
 export type SkillType = 'strength' | 'agility' | 'intellect' | 'any';
@@ -146,6 +147,15 @@ export interface SpellCardData {
   failureEffect: EffectToken[];
 }
 
+export interface PotionCardData {
+  name: string;
+  subtitle: string;
+  hasPeril: boolean;
+  perilTokens: EffectToken[];
+  effectTokens: EffectToken[];
+  showExpansionBadge: boolean;
+}
+
 export interface RoomCardData {
   name: string;
   showName: boolean;
@@ -185,5 +195,6 @@ export interface CardState {
   goblin: GoblinCardData;
   loot: LootCardData;
   spell: SpellCardData;
+  potion: PotionCardData;
   room: RoomCardData;
 }
