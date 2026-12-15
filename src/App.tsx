@@ -19,11 +19,14 @@ import {
   Pin,
   PinOff,
   Eye,
+  Layers,
+  Hammer,
 } from 'lucide-react';
 import { CardState, CardType } from './types/cards';
 import { createInitialCardState } from './data/presets';
 import { CARD_DIMENSIONS, CardRenderer } from './components/cards/CardRenderer';
 import { CardForms } from './components/editor/CardForms';
+import { CardBacksGallery } from './components/editor/CardBacksGallery';
 import { IconReferenceModal } from './components/editor/IconReferenceModal';
 
 const CARD_TYPE_TABS: {
@@ -131,6 +134,7 @@ function getActiveCardTitle(state: CardState): string {
 }
 
 export default function App() {
+  const [activeSection, setActiveSection] = useState<'forge' | 'backs'>('forge');
   const [state, setState] = useState<CardState>(() => createInitialCardState());
   const [guideOpen, setGuideOpen] = useState(false);
   const [exporting, setExporting] = useState<'png' | 'jpg' | null>(null);
@@ -147,6 +151,7 @@ export default function App() {
 
   // Auto-fit card preview smoothly into preview container (mobile + desktop)
   useEffect(() => {
+    if (activeSection !== 'forge') return;
     const el = previewContainerRef.current;
     if (!el) return;
     const recalc = () => {
@@ -171,10 +176,14 @@ export default function App() {
       ro.disconnect();
       window.removeEventListener('resize', recalc);
     };
-  }, [dims.width, dims.height, mobilePinned]);
+  }, [dims.width, dims.height, mobilePinned, activeSection]);
 
   // Track when mobile preview is scrolled out of view to show quick "Ver Carta" button
   useEffect(() => {
+    if (activeSection !== 'forge') {
+      setPreviewOutOfView(false);
+      return;
+    }
     const target = previewSectionRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
@@ -185,7 +194,7 @@ export default function App() {
     );
     io.observe(target);
     return () => io.disconnect();
-  }, []);
+  }, [activeSection]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -309,26 +318,80 @@ export default function App() {
               <BookOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#e6b355]" />
               <span className="hidden sm:inline">Grimório de Ícones</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleExportImage('png')}
-              disabled={exporting !== null}
-              className="btn-forged-gold inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-md font-fantasy text-xs font-black tracking-wide transition-all disabled:opacity-60 cursor-pointer touch-manipulation"
-            >
-              {exporting === 'png' ? (
-                <Loader2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" />
-              ) : (
-                <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              )}
-              <span className="sm:hidden">PNG</span>
-              <span className="hidden sm:inline">Baixar PNG</span>
-            </button>
+            {activeSection === 'forge' && (
+              <button
+                type="button"
+                onClick={() => handleExportImage('png')}
+                disabled={exporting !== null}
+                className="btn-forged-gold inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-md font-fantasy text-xs font-black tracking-wide transition-all disabled:opacity-60 cursor-pointer touch-manipulation"
+              >
+                {exporting === 'png' ? (
+                  <Loader2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                )}
+                <span className="sm:hidden">PNG</span>
+                <span className="hidden sm:inline">Baixar PNG</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Main Guild Notice Board Split Layout */}
-      <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+      {/* Primary Guild Navigation Tabs: Forja de Cartas | Versos das Cartas */}
+      <nav
+        aria-label="Seções do site"
+        className="max-w-[1520px] w-full mx-auto px-3 sm:px-6 pt-3.5 sm:pt-4"
+      >
+        <div className="grid grid-cols-2 sm:inline-flex gap-2 p-1.5 rounded-lg bg-[#211309]/90 border-2 border-[#7d5827] shadow-[0_4px_14px_rgba(0,0,0,0.6)]">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('forge');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
+              activeSection === 'forge'
+                ? 'bg-[#8b1e1a] border border-[#d69f42] text-[#fdf1d4] shadow-md'
+                : 'text-[#d8be92] hover:text-[#fdf1d4] hover:bg-[#362011]/80 border border-transparent'
+            }`}
+          >
+            <Hammer
+              className={`w-4 h-4 shrink-0 ${
+                activeSection === 'forge' ? 'text-[#f2c86e]' : 'text-[#c2944a]'
+              }`}
+            />
+            <span>Forja de Cartas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('backs');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-md font-fantasy text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer touch-manipulation ${
+              activeSection === 'backs'
+                ? 'bg-[#8b1e1a] border border-[#d69f42] text-[#fdf1d4] shadow-md'
+                : 'text-[#d8be92] hover:text-[#fdf1d4] hover:bg-[#362011]/80 border border-transparent'
+            }`}
+          >
+            <Layers
+              className={`w-4 h-4 shrink-0 ${
+                activeSection === 'backs' ? 'text-[#f2c86e]' : 'text-[#c2944a]'
+              }`}
+            />
+            <span>Versos das Cartas</span>
+          </button>
+        </div>
+      </nav>
+
+      {activeSection === 'backs' ? (
+        <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
+          <CardBacksGallery onToast={showToast} />
+        </main>
+      ) : (
+        /* Main Guild Notice Board Split Layout */
+        <main className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
         {/* LEFT COLUMN: Pinned Parchment Notices on the Guild Board */}
         <section className="lg:col-span-5 xl:col-span-5 space-y-3.5 sm:space-y-4 order-2 lg:order-1 pb-16 lg:pb-12">
           {/* Reset Scroll Button */}
@@ -542,9 +605,10 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
       {/* Mobile Floating Quick-Jump to Card Preview when scrolled into forms */}
-      {!mobilePinned && previewOutOfView && (
+      {activeSection === 'forge' && !mobilePinned && previewOutOfView && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
